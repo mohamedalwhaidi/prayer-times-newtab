@@ -1,40 +1,31 @@
 # Chrome Web Store listing
 
 **Name:** Prayer Times New Tab (مواعيد الصلاة)
-**Category:** Lifestyle  (alt: Productivity)
+**Category:** Well-being
 **Language:** English + Arabic
 
 ## Short description (≤132 chars)
 EN: Accurate prayer times for any city on every new tab, with a countdown to the next prayer and beautiful backgrounds.
 AR: مواعيد الصلاة الدقيقة لأي مدينة في كل تبويب جديد، مع عدّاد للصلاة القادمة وخلفيات جميلة.
 
-## Detailed description (EN)
-Turn every new tab into a calm prayer-times dashboard.
+## Detailed description
+> Avoid lists of names (e.g. calculation authorities) here. v1.0.0 was rejected once for "keyword spam" because of such a list.
 
-• Every country and city: detected automatically from your device's time zone, or pick any country and search any city in the world.
-• The local calculation authority is chosen automatically (Egyptian Survey, Umm Al-Qura, Diyanet, JAKIM, ISNA, MWL and more), or choose one yourself.
-• Live countdown to the next prayer, plus Gregorian and Hijri dates.
-• Standard or Hanafi Asr, 12h or 24h clock.
-• Beautiful backgrounds, random on every tab or your favourite.
-• Arabic and English interface, full right-to-left support.
-• Google search box and your most visited sites, so you don't lose your old new tab.
-• Works offline with the last saved times.
-• No ads, no tracking, no account.
+Prayer Times New Tab replaces your new tab page with a calm dashboard that shows today's prayer times and a live countdown to the next prayer.
 
-Prayer times are provided by the Aladhan API.
+When you first open a new tab, it picks your city automatically from your device's time zone. You can change it at any time in settings: choose a country and city from the list, or search for any city in the world.
 
-## Detailed description (AR)
-حوّل كل تبويب جديد إلى صفحة هادئة لمواعيد الصلاة.
+Prayer times use the official calculation method of your country by default. If you prefer a different method, you can choose it in settings, along with the Asr calculation and a 12 or 24-hour clock.
 
-• كل الدول والمدن: يتم تحديد موقعك تلقائياً من توقيت جهازك، أو اختر أي دولة وابحث عن أي مدينة في العالم.
-• طريقة الحساب المعتمدة في بلدك تُختار تلقائياً (الهيئة المصرية للمساحة، أم القرى، ديانت، جاكيم، ISNA، رابطة العالم الإسلامي وغيرها)، أو اخترها بنفسك.
-• عدّاد تنازلي للصلاة القادمة، مع التاريخ الميلادي والهجري.
-• حساب العصر للجمهور أو الحنفي، ونظام 12 أو 24 ساعة.
-• خلفيات جميلة، عشوائية في كل تبويب أو اختر المفضلة لديك.
-• واجهة عربية وإنجليزية بالكامل.
-• مربع بحث Google والمواقع الأكثر زيارة.
-• يعمل بدون إنترنت بآخر مواعيد محفوظة.
-• بدون إعلانات، بدون تتبع، بدون حساب.
+The page also shows the Gregorian and Hijri dates, a Google search box, and your most visited sites. You can pick from six backgrounds or let it change on every tab. The interface is available in English and Arabic, and the last saved times are shown when you're offline.
+
+There are no ads, no tracking, and no account. Prayer times are provided by the Aladhan API.
+
+—
+
+مواعيد الصلاة في كل تبويب جديد، مع عدّاد تنازلي للصلاة القادمة.
+
+تحدد الإضافة مدينتك تلقائياً من توقيت جهازك، ويمكنك تغييرها من الإعدادات أو البحث عن أي مدينة في العالم. تُستخدم طريقة الحساب المعتمدة في بلدك تلقائياً، ويمكنك تغييرها. تعرض الصفحة التاريخ الميلادي والهجري، مع خلفيات جميلة وواجهة عربية وإنجليزية. بدون إعلانات وبدون تتبع.
 
 ## Permission justifications (Privacy practices tab)
 - **storage**: save the user's chosen city and display settings.
