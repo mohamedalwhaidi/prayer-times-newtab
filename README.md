@@ -1,16 +1,139 @@
-# Prayer Times New Tab · مواعيد الصلاة
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="Prayer Times New Tab" width="100%">
+</p>
 
-Chrome extension that replaces the new tab page with prayer times for any city in the world.
+<p align="center">
+  <b>Accurate prayer times for any city in the world, right on your new tab.</b><br>
+  A calm, beautiful Chrome new tab page with a live countdown to the next prayer.
+</p>
 
-- Location detected from the device time zone, or pick any country/city, or search any city.
-- Local calculation authority chosen automatically (via the Aladhan API), or choose one.
-- Countdown to the next prayer, Hijri date, Standard/Hanafi Asr, 12/24h, Arabic/English.
-- Backgrounds and icon generated with AI.
+<p align="center">
+  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-0b3b3f?logo=googlechrome&logoColor=f0c36a" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20العربية-0b3b3f" alt="English | Arabic">
+  <img src="https://img.shields.io/badge/tracking-none-0b3b3f" alt="No tracking">
+  <img src="https://img.shields.io/badge/dependencies-zero-0b3b3f" alt="Zero dependencies">
+</p>
 
-## Develop
-Load the folder in `chrome://extensions` → Developer mode → Load unpacked.
+<p align="center">
+  <a href="#-install">Install</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-privacy">Privacy</a> ·
+  <a href="#-development">Development</a> ·
+  <a href="README.ar.md">العربية</a>
+</p>
 
-## Package
-`./build.sh` → `dist/prayer-times-newtab-<version>.zip` for the Chrome Web Store.
+---
 
-Prayer times: [Aladhan](https://aladhan.com). City search: [Open-Meteo](https://open-meteo.com). [Privacy policy](docs/privacy.md).
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="store/screenshot-1-ar.png" alt="Arabic interface"></td>
+    <td width="50%"><img src="store/screenshot-2-en.png" alt="English interface with settings"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Arabic interface, Cairo</sub></td>
+    <td align="center"><sub>English interface with settings, Istanbul</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="store/screenshot-3-ar-search.png" alt="Search any city"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><sub>Search any city in the world</sub></td>
+  </tr>
+</table>
+
+## ✨ Features
+
+| | |
+|---|---|
+| 🌍 **Every country and city** | Detected automatically from your device's time zone. Pick any country, or search any city in the world. |
+| 🕌 **The right calculation method** | Uses your country's official authority automatically, or choose one of 23 methods yourself. |
+| ⏳ **Live countdown** | Shows the next prayer and how long until it starts. Past prayers fade out. |
+| 🌙 **Hijri and Gregorian dates** | Both shown under the clock, in your language. |
+| ⚙️ **Your preferences** | Standard or Hanafi Asr, 12 or 24-hour clock, Arabic or English. |
+| 🖼️ **Beautiful backgrounds** | Six built-in backgrounds, random on every tab or your favourite. |
+| 🔎 **Keeps what you use** | Google search box and your most visited sites, like the default new tab. |
+| 📴 **Works offline** | Shows the last saved times when there's no connection. |
+| 🔒 **Private** | No ads, no analytics, no account. Settings sync through your own Chrome profile. |
+
+## 📦 Install
+
+**Chrome Web Store:** coming soon.
+
+**Install manually:**
+
+1. [Download this repository as a ZIP](https://github.com/mohamedalwhaidi/prayer-times-newtab/archive/refs/heads/main.zip) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped folder.
+4. Open a new tab. If Chrome asks whether to keep the change, choose **Keep it**.
+
+Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
+
+## 🧭 How it works
+
+**Location.** On first run, the extension reads your device's time zone (for example `Africa/Cairo`) and matches it to a city using the IANA time zone database. You can change it anytime from ⚙️ Settings.
+
+**Prayer times.** Times are calculated by the [Aladhan API](https://aladhan.com) from the city's coordinates, and cached for the day. If you leave the method on **Auto**, the local authority is used:
+
+| Country | Method |
+|---|---|
+| 🇪🇬 Egypt | Egyptian General Authority of Survey |
+| 🇸🇦 Saudi Arabia | Umm Al-Qura, Makkah |
+| 🇦🇪 UAE | Dubai |
+| 🇹🇷 Türkiye | Diyanet İşleri Başkanlığı |
+| 🇲🇾 Malaysia | JAKIM |
+| 🇮🇩 Indonesia | KEMENAG |
+| 🇬🇧 🇪🇺 Europe and most others | Muslim World League |
+| 🇺🇸 🇨🇦 North America | ISNA |
+
+…and more, including Kuwait, Qatar, Jordan, Morocco, Algeria, Tunisia, Singapore, Russia, France and Portugal.
+
+**City search.** City names and coordinates come from the [Open-Meteo Geocoding API](https://open-meteo.com).
+
+## 🔒 Privacy
+
+- No personal data is collected, sold, or shared.
+- Only the coordinates of the city **you pick** are sent to Aladhan to calculate times. Your device's GPS location is never used.
+- Read the full [Privacy Policy](https://mohamedalwhaidi.github.io/prayer-times-newtab/privacy.html).
+
+**Permissions**
+
+| Permission | Why |
+|---|---|
+| `storage` | Save your city and settings |
+| `topSites` | Show your most visited sites (can be turned off) |
+| `favicon` | Show icons for those sites |
+| `api.aladhan.com` | Fetch prayer times |
+| `geocoding-api.open-meteo.com` | City search |
+
+## 🛠 Development
+
+No build tools or dependencies. It's plain HTML, CSS, and JavaScript.
+
+```
+prayer-times-newtab/
+├── manifest.json      # Extension manifest (MV3)
+├── newtab.html        # New tab page
+├── app.js             # Logic: location, prayer times, countdown, settings
+├── style.css          # Styles (RTL-aware)
+├── locations.js       # Countries → cities → coordinates → time zones
+├── _locales/          # Store name and description (en, ar)
+├── icons/             # Extension icons
+├── img/bg/            # Backgrounds
+├── store/             # Web Store listing, screenshots, promo tile
+└── docs/              # GitHub Pages site and privacy policy
+```
+
+- **Run locally:** load the folder unpacked (see [Install](#-install)), then reload the extension after each change.
+- **Package for the Web Store:** run `./build.sh` to create `dist/prayer-times-newtab-<version>.zip`. Bump `version` in `manifest.json` first.
+
+Issues and pull requests are welcome.
+
+## 🙏 Credits
+
+- Prayer times: [Aladhan](https://aladhan.com)
+- City search: [Open-Meteo](https://open-meteo.com)
+- Time zone data: [IANA tz database](https://www.iana.org/time-zones)
+- Backgrounds and icon: generated with AI
