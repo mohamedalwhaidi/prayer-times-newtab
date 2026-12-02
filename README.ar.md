@@ -36,7 +36,7 @@
 
 ## 📦 التثبيت
 
-**من متجر Chrome:** قريباً.
+**[⬇️ ثبّتها من متجر Chrome](https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf)**
 
 **يدوياً:**
 

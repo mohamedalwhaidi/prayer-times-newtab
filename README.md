@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#-install">Install</a> ·
+  <a href="https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf"><b>Chrome Web Store</b></a> ·
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-privacy">Privacy</a> ·
@@ -60,7 +60,7 @@
 
 ## 📦 Install
 
-**Chrome Web Store:** coming soon.
+**[⬇️ Install from the Chrome Web Store](https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf)**
 
 **Install manually:**
 
