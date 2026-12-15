@@ -2,7 +2,7 @@
 /* New tab page. Pure logic lives in core.js (PT); reminders in content.js (PTContent). */
 
 /* ---------- constants ---------- */
-const BG_COUNT = 6;
+const BG_COUNT = PT.BG_COUNT;
 const MAX_PINS = 8;
 const METHODS = [
   [3, "Muslim World League"], [2, "ISNA (North America)"], [5, "Egyptian General Authority of Survey"],
@@ -20,9 +20,9 @@ const T = {
     search: "ابحث في Google", next: "الصلاة القادمة", settings: "الإعدادات", country: "الدولة", city: "المدينة",
     searchCity: "ابحث عن مدينتك", searchCityPh: "ابحث عن أي مدينة في العالم…", method: "طريقة الحساب",
     asr: "حساب العصر", shafi: "الجمهور", hanafi: "حنفي", clockFmt: "نظام الساعة", lang: "اللغة",
-    auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgTime: "حسب الوقت", bgN: "خلفية",
+    auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgTime: "حسب الوقت", bgOnline: "متجدد يومياً", bgNext: "↻ خلفية أخرى", bgLoading: "جارٍ تحميل الخلفيات…", bgOffline: "تعذر التحميل، تُعرض خلفية محلية", bgCredit: "Wikimedia Commons", bgN: "خلفية",
     showSites: "الاختصارات والمواقع الأكثر زيارة", useDevice: "↺ رجوع لموقع جهازي",
-    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo. المهام والاختصارات تبقى على جهازك. لا يتم جمع أي بيانات شخصية.",
+    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo، والخلفيات المتجددة من Wikimedia Commons. المهام والاختصارات تبقى على جهازك. لا يتم جمع أي بيانات شخصية.",
     offline: "بدون اتصال: مواعيد تقريبية من آخر بيانات محفوظة", failed: "تعذر تحميل المواعيد، تحقق من الاتصال",
     noResults: "لا توجد نتائج", am: "ص", pm: "م", hijriSuffix: "هـ",
     soon: "اقترب وقت", now: "حان الآن وقت", adhanNow: "الأذان الآن", since: "مضى على أذان",
@@ -44,9 +44,9 @@ const T = {
     search: "Search Google", next: "Next prayer", settings: "Settings", country: "Country", city: "City",
     searchCity: "Search for your city", searchCityPh: "Search any city in the world…", method: "Calculation method",
     asr: "Asr calculation", shafi: "Standard", hanafi: "Hanafi", clockFmt: "Clock", lang: "Language",
-    auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgTime: "Follow the day", bgN: "Background",
+    auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgTime: "Follow the day", bgOnline: "Daily online", bgNext: "↻ Next photo", bgLoading: "Loading wallpapers…", bgOffline: "Offline — showing a local wallpaper", bgCredit: "Wikimedia Commons", bgN: "Background",
     showSites: "Shortcuts and most visited sites", useDevice: "↺ Reset to my device location",
-    credit: "Times from Aladhan.com, city search by Open-Meteo. Your task and shortcuts stay on this device. No personal data is collected.",
+    credit: "Times from Aladhan.com, city search by Open-Meteo, daily photos from Wikimedia Commons. Your task and shortcuts stay on this device. No personal data is collected.",
     offline: "Offline: approximate times from the last saved data", failed: "Couldn't load prayer times, check your connection",
     noResults: "No results", am: "AM", pm: "PM", hijriSuffix: "AH",
     soon: "Almost time for", now: "It's time for", adhanNow: "Adhan now", since: "Time since the adhan of",
@@ -266,39 +266,99 @@ function tick() {
 }
 
 /* ---------- backgrounds (two layers, crossfade) ---------- */
-let bgCur = -1, bgTop = 0;
+let bgCur = "", bgTop = 0;
+let onlinePool = [], onlineFetchedAt = 0, onlineOff = 0, onlineSyncing = false, onlineFailed = false;
+function localFallbackBg(st) {
+  if (focus) return PT.BG_FOCUS;
+  if (st && st.phase === "now") return PT.BG_ADHAN;
+  return PT.pickBg(PT.bgPhase(ev.events, today || PT.todayKey(loc.tz, Date.now()), Date.now(), loc.tz), today || "01-01-2000");
+}
 function desiredBg(st) {
-  if (S.bg === "none") return 0;
-  if (S.bg === "random") return randomBg;
+  if (S.bg === "none") return { key: "none", src: "" };
+  if (S.bg === "random") return { key: `local:${randomBg}`, src: `img/bg/${randomBg}.jpg` };
   if (S.bg === "time") {
-    if (focus) return PT.BG_FOCUS;
-    if (st && st.phase === "now") return PT.BG_ADHAN;
-    return PT.pickBg(PT.bgPhase(ev.events, today || PT.todayKey(loc.tz, Date.now()), Date.now(), loc.tz), today || "01-01-2000");
+    const n = localFallbackBg(st);
+    return { key: `local:${n}`, src: `img/bg/${n}.jpg` };
+  }
+  if (S.bg === "online") {
+    const item = PT.pickOnlineBg(onlinePool, today || PT.todayKey(loc.tz, Date.now()), onlineOff);
+    if (item) return { key: `url:${item.url}`, src: item.url, item };
+    const n = localFallbackBg(st);
+    return { key: `local:${n}`, src: `img/bg/${n}.jpg`, pendingOnline: true };
   }
   const n = +S.bg;
-  return n >= 1 && n <= BG_COUNT ? n : randomBg;
+  const pick = n >= 1 && n <= BG_COUNT ? n : randomBg;
+  return { key: `local:${pick}`, src: `img/bg/${pick}.jpg` };
 }
-function applyBg(st) {
-  if (S.bg === "time") document.body.dataset.phase = PT.bgPhase(ev.events, today, Date.now(), loc.tz);
-  else delete document.body.dataset.phase;
-  const n = desiredBg(st);
-  if (n === bgCur) return;
-  bgCur = n;
+function renderBgCredit(item) {
+  const el = $("bgCredit");
+  if (!item || S.bg !== "online") { el.hidden = true; el.innerHTML = ""; return; }
+  const label = [item.title, item.author].filter(Boolean).join(" · ") || T[L].bgCredit;
+  let href = "";
+  if (item.page) {
+    try { const u = new URL(item.page); if (u.protocol === "https:") href = u.href; } catch {}
+  }
+  const creditHtml = href
+    ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}">${esc(label)}</a>`
+    : `<span title="${esc(label)}">${esc(label)}</span>`;
+  el.innerHTML = `${creditHtml}<button type="button" data-a="nextBg" title="${esc(T[L].bgNext)}" aria-label="${esc(T[L].bgNext)}">↻</button>`;
+  el.hidden = false;
+}
+function updateOnlineBar() {
+  const bar = $("bgOnlineBar");
+  if (!bar) return;
+  bar.hidden = S.bg !== "online";
+  $("onlineBgStatus").textContent = onlineSyncing ? T[L].bgLoading : (onlineFailed && !onlinePool.length) ? T[L].bgOffline : "";
+}
+async function ensureOnlineBg(force) {
+  if (onlineSyncing) return;
+  if (!force && onlinePool.length >= 8 && Date.now() - onlineFetchedAt < PT.WIKI_BG_TTL) return;
+  onlineSyncing = true; onlineFailed = false; updateOnlineBar();
+  const r = await PT.syncOnlineBg(local, fetch, Date.now(), force);
+  onlineSyncing = false;
+  if (r.items.length) { onlinePool = r.items; onlineFetchedAt = Date.now(); onlineFailed = false; }
+  else onlineFailed = true;
+  updateOnlineBar();
+  if (S.bg === "online") { bgCur = ""; tick(); }
+}
+async function nextOnlinePhoto() {
+  if (!onlinePool.length) { await ensureOnlineBg(true); return; }
+  onlineOff = (onlineOff + 1) % onlinePool.length;
+  await local.set({ onlineBgOff: onlineOff });
+  bgCur = ""; tick();
+}
+function paintBg(key, src, item, fallbackSt) {
   const layers = [$("bgA"), $("bgB")];
-  if (!n) { layers.forEach((l) => l.classList.remove("on")); return; }
-  const src = `img/bg/${n}.jpg`;
+  if (!src) { layers.forEach((l) => l.classList.remove("on")); renderBgCredit(null); return; }
   const img = new Image();
   img.onload = () => {
-    if (bgCur !== n) return;
+    if (bgCur !== key) return;
     const old = layers[bgTop], nxt = layers[bgTop ^ 1];
     nxt.style.backgroundImage = `url("${src}")`;
     nxt.style.zIndex = "1"; old.style.zIndex = "0";
     nxt.classList.add("on");
     bgTop ^= 1;
+    renderBgCredit(item);
     // Keep the old photo underneath until the new one is fully in, so we never fade through the base color.
     setTimeout(() => { if (layers[bgTop] === nxt) old.classList.remove("on"); }, reducedMotion() ? 0 : 1300);
   };
+  img.onerror = () => {
+    if (bgCur !== key || !item) return;
+    const n = localFallbackBg(fallbackSt);
+    const fbKey = `local:${n}`;
+    bgCur = fbKey;
+    paintBg(fbKey, `img/bg/${n}.jpg`, null, null);
+  };
   img.src = src;
+}
+function applyBg(st) {
+  if (S.bg === "time") document.body.dataset.phase = PT.bgPhase(ev.events, today, Date.now(), loc.tz);
+  else delete document.body.dataset.phase;
+  if (S.bg === "online" && (!onlinePool.length || Date.now() - onlineFetchedAt >= PT.WIKI_BG_TTL)) ensureOnlineBg(false);
+  const want = desiredBg(st);
+  if (want.key === bgCur) return;
+  bgCur = want.key;
+  paintBg(want.key, want.src, want.item || null, st);
 }
 
 /* ---------- today: task + focus ---------- */
@@ -545,10 +605,14 @@ function fillStatic() {
   $("method").value = String(S.method);
   document.querySelectorAll(".seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(S[seg.dataset.key]))));
-  const tiles = [["time", "🕰 " + T[L].bgTime], ["random", "🔀 " + T[L].random],
-    ...Array.from({ length: BG_COUNT }, (_, i) => [String(i + 1), ""]), ["none", T[L].none]];
+  const tiles = [
+    ["online", "🌐 " + T[L].bgOnline], ["time", "🕰 " + T[L].bgTime],
+    ["random", "🔀 " + T[L].random], ["none", T[L].none],
+    ...Array.from({ length: BG_COUNT }, (_, i) => [String(i + 1), ""]),
+  ];
   $("thumbs").innerHTML = tiles.map(([v, label]) =>
     `<button data-v="${v}" class="${String(S.bg) === v ? "on" : ""}${label ? " wide" : ""}" aria-pressed="${String(S.bg) === v}" ${label ? "" : `style="background-image:url('img/bg/${v}.jpg')"`} title="${esc(label || T[L].bgN + " " + v)}" aria-label="${esc(label || T[L].bgN + " " + v)}">${esc(label)}</button>`).join("");
+  updateOnlineBar();
   $("showSites").checked = !!S.showSites;
   document.querySelectorAll("input[data-show]").forEach((c) => { c.checked = !!S.show[c.dataset.show]; });
   $("notify").checked = !!S.notify;
@@ -636,8 +700,11 @@ function bindPanel() {
     const b = e.target.closest("button"); if (!b) return;
     S.bg = b.dataset.v; await saveSettings();
     $("thumbs").querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    bgCur = -1; tick();
+    updateOnlineBar();
+    bgCur = ""; tick();
   };
+  $("nextOnlineBg").onclick = () => nextOnlinePhoto();
+  $("bgCredit").onclick = (e) => { if (e.target.closest('[data-a="nextBg"]')) nextOnlinePhoto(); };
   $("showSites").onchange = async (e) => { S.showSites = e.target.checked; await saveSettings(); renderSites(); };
   document.querySelectorAll("input[data-show]").forEach((c) => {
     c.onchange = async () => { S.show = { ...S.show, [c.dataset.show]: c.checked }; await saveSettings(); applyVisibility(); };
@@ -693,6 +760,16 @@ function onLocalChange(changes) {
   if ("focus" in changes) { focus = changes.focus.newValue || null; tick(); }
   if ("task" in changes) { task = changes.task.newValue || null; if (!editingTask) tick(); }
   if ("pins" in changes) { pins = changes.pins.newValue || []; renderPins(); renderSites(); }
+  if ("onlineBg" in changes) {
+    const c = changes.onlineBg.newValue;
+    onlinePool = (c && Array.isArray(c.items)) ? c.items : [];
+    onlineFetchedAt = (c && c.fetchedAt) || 0;
+    if (S.bg === "online") { bgCur = ""; tick(); }
+  }
+  if ("onlineBgOff" in changes) {
+    onlineOff = +changes.onlineBgOff.newValue || 0;
+    if (S.bg === "online") { bgCur = ""; tick(); }
+  }
   if ("times" in changes) {
     const c = changes.times.newValue;
     if (c && c.key === PT.cacheKey(loc, S) && JSON.stringify(c.days) !== JSON.stringify(cache.days)) { cache = c; lastError = null; render(); }
@@ -706,7 +783,7 @@ async function onSyncChange(changes) {
   if (changed.includes("lang")) applyLang();
   if (changed.some((k) => ["loc", "method", "school"].includes(k))) { resolveLoc(); await loadTimes(true); }
   else render();
-  if (changed.includes("bg")) bgCur = -1;
+  if (changed.includes("bg")) { bgCur = ""; updateOnlineBar(); tick(); }
   applyVisibility();
   if ($("panel").classList.contains("open")) fillPanel();
 }
@@ -723,7 +800,7 @@ function bindSync() {
       onLocalChange({ [k]: { newValue: e.newValue ? JSON.parse(e.newValue) : undefined } });
     });
   }
-  window.addEventListener("online", () => { retry.at = 0; loadTimes(true); });
+  window.addEventListener("online", () => { retry.at = 0; loadTimes(true); if (S.bg === "online" && !onlinePool.length) ensureOnlineBg(false); });
 }
 
 /* ---------- boot ---------- */
@@ -735,8 +812,14 @@ function bindSync() {
   try { localStorage.removeItem("times"); } catch {} // v1.0 cache, replaced by chrome.storage.local
   applyLang();
   resolveLoc();
-  [focus, task, pins] = await Promise.all([local.get("focus"), local.get("task"), local.get("pins")]);
+  let bgCache;
+  [focus, task, pins, bgCache, onlineOff] = await Promise.all([
+    local.get("focus"), local.get("task"), local.get("pins"), local.get("onlineBg"), local.get("onlineBgOff"),
+  ]);
   pins = Array.isArray(pins) ? pins : [];
+  onlinePool = (bgCache && Array.isArray(bgCache.items)) ? bgCache.items : [];
+  onlineFetchedAt = (bgCache && bgCache.fetchedAt) || 0;
+  onlineOff = +onlineOff || 0;
   cache = (await local.get("times")) || { days: {} };
   if (cache.key !== PT.cacheKey(loc, S)) cache = { days: {} };
   bindPanel(); bindToday(); bindReminder(); bindPins(); bindSync();

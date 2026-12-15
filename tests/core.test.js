@@ -121,9 +121,74 @@ test("time-aware background follows the prayer schedule with daily variation", (
   assert.equal(ph(18, 0), "dusk");
   assert.equal(ph(20, 0), "night");
   const picks = new Set(["13-12-2026", "14-12-2026", "15-12-2026"].map((d) => PT.pickBg("day", d)));
-  assert.deepEqual([...picks].sort(), [3, 4]);
-  for (const [phase, pool] of Object.entries(PT.BG_POOLS)) assert.ok(pool.includes(PT.pickBg(phase, "15-12-2026")));
+  assert.deepEqual([...picks].sort((a, b) => a - b), [4, 5, 6]);
+  for (const [phase, pool] of Object.entries(PT.BG_POOLS)) {
+    assert.ok(pool.includes(PT.pickBg(phase, "15-12-2026")));
+    for (const n of pool) assert.ok(n >= 1 && n <= PT.BG_COUNT);
+  }
   assert.equal(PT.bgPhase([], "15-12-2026", Date.UTC(2026, 11, 15, 12), "UTC"), "day");
+});
+
+test("Wikimedia Commons online wallpaper parser, interleaver, cache and picker", async () => {
+  const sample = {
+    query: {
+      pages: {
+        "1": {
+          title: "File:Blue_Mosque_Dusk.jpg",
+          imageinfo: [{
+            mime: "image/jpeg", width: 3200, height: 2000,
+            thumburl: "https://upload.wikimedia.org/mosque.jpg",
+            descriptionurl: "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Dusk.jpg",
+            extmetadata: { Artist: { value: "<a href='x'>Ali &amp; Co</a>" }, LicenseShortName: { value: "CC BY-SA 4.0" } },
+          }],
+        },
+        "2": {
+          title: "File:Tall_Minaret.jpg",
+          imageinfo: [{ mime: "image/jpeg", width: 1200, height: 1800, thumburl: "https://upload.wikimedia.org/tall.jpg" }],
+        },
+        "3": {
+          title: "File:Boy_in_Mosque.jpg",
+          imageinfo: [{ mime: "image/jpeg", width: 3200, height: 2000, thumburl: "https://upload.wikimedia.org/boy.jpg" }],
+        },
+        "4": {
+          title: "File:Http_Only.jpg",
+          imageinfo: [{ mime: "image/jpeg", width: 3200, height: 2000, thumburl: "http://example.com/a.jpg" }],
+        },
+      },
+    },
+  };
+  const parsed = PT.parseWikimediaBg(sample);
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].title, "Blue Mosque Dusk");
+  assert.equal(parsed[0].author, "Ali & Co");
+  assert.equal(parsed[0].page, "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Dusk.jpg");
+
+  const mixed = PT.interleavePools([[{ url: "https://a/1" }, { url: "https://a/2" }], [{ url: "https://b/1" }, { url: "https://a/1" }]]);
+  assert.deepEqual(mixed.map((x) => x.url), ["https://a/1", "https://b/1", "https://a/2"]);
+
+  const store = memStore();
+  let calls = 0;
+  const fake = fakeFetch(() => {
+    calls++;
+    return ok({
+      query: {
+        pages: Object.fromEntries([1, 2, 3].map((i) => [String(i), {
+          title: `File:Scene_${calls}_${i}.jpg`,
+          imageinfo: [{ mime: "image/jpeg", width: 2400, height: 1500, thumburl: `https://upload.wikimedia.org/${calls}_${i}.jpg`, descriptionurl: `https://commons.wikimedia.org/wiki/File:Scene_${calls}_${i}.jpg` }],
+        }])),
+      },
+    });
+  });
+  const now = at(2026, 12, 15, 12, 0);
+  const r1 = await PT.syncOnlineBg(store, fake, now);
+  assert.equal(r1.fetched, true);
+  assert.equal(r1.items.length, PT.WIKI_BG_QUERIES.length * 3);
+  const prevCalls = calls;
+  const r2 = await PT.syncOnlineBg(store, fake, now + PT.DAY);
+  assert.equal(r2.fetched, false);
+  assert.equal(calls, prevCalls, "cached online pool reused within TTL");
+  assert.notEqual(PT.pickOnlineBg(r1.items, "15-12-2026", 0).url, PT.pickOnlineBg(r1.items, "15-12-2026", 1).url);
+  assert.equal(PT.pickOnlineBg([], "15-12-2026", 0), null);
 });
 
 test("adhkar windows and special days", () => {
@@ -194,7 +259,7 @@ test("device location matching and settings defaults", () => {
   assert.equal(PT.deviceLocation(zones, "Etc/Unknown").matched, false);
   const s = PT.mergeSettings({ bg: "3", show: { clock: false } });
   assert.equal(s.bg, "3"); assert.equal(s.show.clock, false); assert.equal(s.show.times, true);
-  assert.equal(PT.mergeSettings({}).bg, "time"); assert.equal(PT.mergeSettings({}).notify, false);
+  assert.equal(PT.mergeSettings({}).bg, "online"); assert.equal(PT.mergeSettings({}).notify, false);
   assert.equal(PT.fmtDur(9 * MIN + 5000), "09:05");
   assert.equal(PT.fmtDur(3723000), "01:02:03");
 });

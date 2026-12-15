@@ -28,7 +28,7 @@ const MIN = 60000;
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("request", (req) => {
       const u = req.url();
-      if (/^https?:\/\//.test(u) && !/^https:\/\/(api\.aladhan\.com|geocoding-api\.open-meteo\.com)\//.test(u)) unexpectedReqs.push(u);
+      if (/^https?:\/\//.test(u) && !/^https:\/\/(api\.aladhan\.com|geocoding-api\.open-meteo\.com|commons\.wikimedia\.org)\//.test(u)) unexpectedReqs.push(u);
     });
   });
   await ctx.route("https://api.aladhan.com/**", (r) => {
@@ -39,6 +39,7 @@ const MIN = 60000;
     return r.fulfill({ json });
   });
   await ctx.route("https://geocoding-api.open-meteo.com/**", (r) => r.fulfill({ json: { results: [] } }));
+  await ctx.route("https://commons.wikimedia.org/**", (r) => r.fulfill({ json: { query: { pages: {} } } }));
   const worker = ctx.serviceWorkers()[0] || await ctx.waitForEvent("serviceworker", { timeout: 10000 });
   const newtab = worker.url().split("/").slice(0, 3).join("/") + "/newtab.html";
   const open = async (t, size) => {
@@ -55,8 +56,9 @@ const MIN = 60000;
   // 1) First use, Arabic: location confirmation pill, then confirm.
   let p = await open(T0, { width: 1280, height: 800 });
   const bgIs = (re) => p.waitForFunction((src) => [...document.querySelectorAll(".bg.on")].some((e) => new RegExp(src).test(e.style.backgroundImage)), re, { timeout: 5000 });
-  await bgIs("img/bg/[34]\\.jpg"); // default "follow the day": midday image
-  assert.equal(await p.evaluate(() => document.body.dataset.phase), "day");
+  await bgIs("img/bg/[456]\\.jpg"); // default "online" falls back cleanly to midday local image when mocked empty
+  await worker.evaluate(() => chrome.storage.sync.set({ bg: "time" }));
+  await p.waitForFunction(() => document.body.dataset.phase === "day", null, { timeout: 3000 });
   assert.equal(await p.evaluate(() => document.documentElement.dir), "rtl");
   assert.equal(await visible(p, "#confirm"), true);
   assert.match(await text(p, "#confirmText"), /مصر؟$/);
@@ -122,7 +124,7 @@ const MIN = 60000;
   assert.equal(await visible(p, "#sites"), false);
   assert.equal(await visible(p, "#reminder"), false);
   assert.equal(await visible(p, ".task-item"), true);
-  await bgIs("img/bg/4\\.jpg"); // calm focus background
+  await bgIs("img/bg/5\\.jpg"); // calm focus background
   const p2 = await open(T0 + 5000, { width: 1280, height: 800 });
   assert.equal(await p2.evaluate(() => document.body.classList.contains("focusing")), true);
   await p2.click("#focusBtn");
@@ -136,7 +138,7 @@ const MIN = 60000;
   assert.equal(await p.$eval('#times li[data-k="Asr"]', (e) => e.classList.contains("soon")), true);
   await p.clock.setFixedTime(T0 + 2 * 60 * MIN + 30000);
   await p.waitForFunction(() => document.getElementById("nextLabel").textContent === "حان الآن وقت", null, { timeout: 3000 });
-  await bgIs("img/bg/3\\.jpg"); // adhan moment
+  await bgIs("img/bg/10\\.jpg"); // adhan moment
   await p.clock.setFixedTime(T0 + 2 * 60 * MIN + 10 * MIN);
   await p.waitForFunction(() => document.getElementById("nextLabel").textContent === "مضى على أذان", null, { timeout: 3000 });
   assert.match(await text(p, "#nextCount"), /^10:0\d$/);

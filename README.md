@@ -15,10 +15,12 @@
 </p>
 
 <p align="center">
+  <a href="https://mohamedalwhaidi.github.io/prayer-times-newtab/">Website</a> ·
   <a href="https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf"><b>Chrome Web Store</b></a> ·
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-privacy">Privacy</a> ·
+  <a href="#-faq">FAQ</a> ·
   <a href="#-development">Development</a> ·
   <a href="README.ar.md">العربية</a>
 </p>
@@ -115,6 +117,26 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 | `api.aladhan.com` | Fetch prayer times |
 | `geocoding-api.open-meteo.com` | City search |
 
+## ❓ FAQ
+
+**Does it use GPS or tracking?**
+No. The city is suggested from your device time zone, and you confirm it. GPS, ads, analytics, and accounts are not used. Aladhan receives the city's coordinates, time zone, and calculation settings. Your task, shortcuts, and focus session stay on the device.
+
+**Does it work offline?**
+Yes. The current month of prayer times is saved on your device. Adhkar and verses are stored in the extension.
+
+**How are the times calculated?**
+By the Aladhan API from the city coordinates. Auto uses the calculation method commonly used in your country. You can choose another method, the Asr calculation, and a 12 or 24-hour clock.
+
+**Is it free and open source?**
+Yes. It is free, with no ads and no account. The source is on GitHub.
+
+**Which browsers work?**
+Chrome, Edge, Brave, Arc, Opera, Vivaldi, and other Chromium browsers.
+
+**Are notifications on by default?**
+No. They stay off until you turn them on. Chrome asks for permission only then.
+
 ## 🛠 Development
 
 No build tools or runtime dependencies. It's plain HTML, CSS, and JavaScript.
@@ -129,7 +151,7 @@ prayer-times-newtab/
 ├── background.js      # Service worker: optional adhan notifications via alarms
 ├── style.css          # Styles (RTL-aware)
 ├── locations.js       # Countries → cities → coordinates → time zones
-├── _locales/          # Store name and description (en, ar)
+├── _locales/          # Store name and description (en, ar, tr, id, fr, ur, ms)
 ├── icons/             # Extension icons
 ├── img/bg/            # Backgrounds
 ├── store/             # Web Store listing, screenshots, promo tile

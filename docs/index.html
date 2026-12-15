@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prayer Times New Tab — Adhan, Hijri Date &amp; Adhkar</title>
+  <meta name="description" content="A calm Chromium new tab with prayer times, an adhan countdown, the Hijri date, and adhkar. Free, offline, and private. No ads, no tracking, no GPS.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://mohamedalwhaidi.github.io/prayer-times-newtab/">
+  <link rel="icon" href="icon.png">
+  <meta property="og:title" content="Prayer Times New Tab — Adhan, Hijri Date &amp; Adhkar">
+  <meta property="og:description" content="A calm Chromium new tab with prayer times, an adhan countdown, the Hijri date, and adhkar. Free, offline, and private. No ads, no tracking, no GPS.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mohamedalwhaidi.github.io/prayer-times-newtab/">
+  <meta property="og:image" content="https://mohamedalwhaidi.github.io/prayer-times-newtab/assets/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Prayer Times New Tab — Adhan, Hijri Date &amp; Adhkar">
+  <meta name="twitter:description" content="A calm Chromium new tab with prayer times, an adhan countdown, the Hijri date, and adhkar. Free, offline, and private. No ads, no tracking, no GPS.">
+  <meta name="twitter:image" content="https://mohamedalwhaidi.github.io/prayer-times-newtab/assets/banner.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Prayer Times New Tab — Adhan & Adhkar",
+        "alternateName": "مواقيت الصلاة - مواعيد الأذان والأذكار",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+        "browserRequirements": "Requires a Chromium browser: Google Chrome, Microsoft Edge, Brave, Arc, Opera, or Vivaldi.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "softwareVersion": "1.2.0",
+        "downloadUrl": "https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf",
+        "installUrl": "https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf",
+        "url": "https://mohamedalwhaidi.github.io/prayer-times-newtab/",
+        "sameAs": "https://github.com/mohamedalwhaidi/prayer-times-newtab",
+        "image": "https://mohamedalwhaidi.github.io/prayer-times-newtab/assets/banner.jpg",
+        "inLanguage": ["en", "ar"],
+        "featureList": [
+          "Prayer times for any country and city",
+          "Adhan countdown",
+          "Hijri and Gregorian dates",
+          "Morning and evening adhkar with sources",
+          "Daily verse and special-day reminders",
+          "Focus session until the next adhan",
+          "Today's task and pinned shortcuts",
+          "Optional prayer notifications",
+          "Offline month cache",
+          "English and Arabic interface",
+          "No ads, no tracking, no GPS"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Prayer Times New Tab use GPS or tracking?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It never uses GPS, and it has no ads, no analytics, and no account. Your city is suggested from the device time zone, then you confirm or change it. Aladhan receives that city's coordinates, time zone, and calculation settings only to compute prayer times. Open-Meteo handles city search. Your task, shortcuts, and focus session stay on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The current month of prayer times is saved on your device, so the new tab and optional notifications keep working without a connection. Adhkar, verses, and reminders are stored inside the extension and are not downloaded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are prayer times calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Times come from the Aladhan API using the city's coordinates and time zone. On Auto, the extension selects the calculation method commonly used in your country. In settings you can choose another method, Standard or Hanafi Asr, and a 12-hour or 24-hour clock."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free and open source?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Prayer Times New Tab is free. There is no account and there are no ads. The source code is public on GitHub and the current version is 1.2.0."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which browsers are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It runs in Chromium browsers: Google Chrome, Microsoft Edge, Brave, Arc, Opera, and Vivaldi. Install it from the Chrome Web Store, or load the project folder as an unpacked extension."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are prayer notifications required?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Notifications are off by default. The browser asks for permission only when you turn them on. Turning them off removes that permission and the scheduled alarms."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --teal: #0b3b3f;
+      --teal-deep: #072c2f;
+      --panel: #0f4549;
+      --ink: #f4f7f6;
+      --muted: #c9d6d3;
+      --gold: #f0c36a;
+      --gold-ink: #1c1912;
+      --line: rgba(240, 195, 106, 0.38);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 100% -10%, rgba(240, 195, 106, 0.14), transparent 60%),
+        radial-gradient(700px 380px at -10% 20%, rgba(255, 255, 255, 0.04), transparent 55%),
+        var(--teal);
+      font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
+    }
+    img { max-width: 100%; height: auto; }
+    a { color: var(--gold); }
+    a:hover { color: #ffe1a3; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 0 8px;
+    }
+    .brand { color: var(--ink); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+    .top nav a { color: var(--muted); text-decoration: none; }
+    .top nav a:hover { color: var(--ink); }
+    .hero { padding: 28px 0 12px; max-width: 740px; }
+    .hero-icon { width: 88px; height: 88px; border-radius: 22px; display: block; }
+    .kicker {
+      margin: 18px 0 8px;
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: Palatino, "Palatino Linotype", Georgia, serif; font-weight: 500; line-height: 1.15; }
+    h1 { margin: 0 0 14px; font-size: clamp(2.4rem, 6vw, 4.4rem); letter-spacing: -0.03em; }
+    h2 { margin: 0 0 12px; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+    h3 { margin: 0 0 6px; font-size: 1.25rem; }
+    .lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: 1.12rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 22px; }
+    .cta {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--gold-ink);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+    }
+    .cta:hover { background: #ffd88a; color: var(--gold-ink); }
+    .text { color: var(--gold); }
+    section { padding: 36px 0; }
+    .rule { height: 1px; background: var(--line); border: 0; margin: 8px 0 0; }
+    .shots { display: grid; gap: 16px; }
+    .shots figure { margin: 0; }
+    .shots img { display: block; border-radius: 16px; border: 1px solid var(--line); background: var(--teal-deep); }
+    .shots figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+    .grid { display: grid; gap: 18px 28px; }
+    .grid article { border-top: 1px solid var(--line); padding-top: 12px; }
+    .grid p { margin: 0; color: var(--muted); }
+    .browsers { margin-top: 22px; color: var(--muted); }
+    .browsers strong { color: var(--ink); font-weight: 650; }
+    .faq article + article { margin-top: 18px; }
+    .faq p { margin: 0; color: var(--muted); }
+    .ar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 22px;
+      margin: 12px 0 28px;
+    }
+    .ar h2, .ar h3 { font-family: "SF Arabic", "Geeza Pro", "Noto Naskh Arabic", Palatino, Georgia, serif; }
+    .ar p, .ar li { color: var(--muted); }
+    .ar ul { margin: 0 0 8px; padding-inline-start: 1.2rem; }
+    .ar li + li { margin-top: 6px; }
+    footer {
+      display: flex; flex-wrap: wrap; gap: 12px 18px;
+      padding: 8px 0 36px;
+      color: var(--muted);
+    }
+    @media (min-width: 720px) {
+      .shots { grid-template-columns: 1.15fr 0.85fr; }
+      .shots figure:first-child { grid-row: span 2; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .ar { padding: 36px 40px; }
+    }
+    @media (max-width: 520px) {
+      body { font-size: 16px; }
+      .wrap { width: min(1080px, calc(100% - 24px)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./">Prayer Times New Tab</a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="#ar">العربية</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <img class="hero-icon" src="icon.png" width="88" height="88" alt="Prayer Times New Tab icon">
+      <p class="kicker">Free · offline · no tracking</p>
+      <h1>Prayer Times New Tab</h1>
+      <p class="lede">A calm new tab for prayer times, the adhan countdown, the Hijri date, and sourced adhkar. It works offline, asks for nothing you do not need, and shows no ads.</p>
+      <div class="actions">
+        <a class="cta" href="https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf">Add to Chrome</a>
+        <a class="text" href="https://github.com/mohamedalwhaidi/prayer-times-newtab">View source on GitHub</a>
+        <a class="text" href="#ar">العربية</a>
+      </div>
+    </section>
+    <hr class="rule">
+
+    <section aria-labelledby="shots-title">
+      <p class="kicker">The page</p>
+      <h2 id="shots-title">Today’s prayers, in the tab you already open</h2>
+      <div class="shots">
+        <figure>
+          <img src="assets/screenshot-2-en.png" width="1280" height="800" alt="English new tab for Istanbul, with prayer times, the adhan countdown, and the settings panel open" loading="lazy">
+          <figcaption>English interface and settings, Istanbul.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/screenshot-1-ar.png" width="1280" height="800" alt="Arabic new tab for Cairo, with prayer times, the Hijri date, and the countdown to the next prayer" loading="lazy">
+          <figcaption>Arabic interface, Cairo.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/screenshot-3-ar-search.png" width="1280" height="800" alt="Arabic city search used to find any city in the world for prayer times" loading="lazy">
+          <figcaption>Search any city.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="features-title">
+      <p class="kicker">What it does</p>
+      <h2 id="features-title">A quiet page for the prayer in front of you</h2>
+      <div class="grid">
+        <article>
+          <h3>Any city, no GPS</h3>
+          <p>Your city is suggested from the device time zone. Confirm it, pick a country and city, or search the world.</p>
+        </article>
+        <article>
+          <h3>Adhan countdown</h3>
+          <p>A note ten minutes before the adhan, the adhan itself, then the time since it was called. After Isha it counts down to Fajr.</p>
+        </article>
+        <article>
+          <h3>Hijri date</h3>
+          <p>The Hijri and Gregorian dates sit under the clock, in the language of the page.</p>
+        </article>
+        <article>
+          <h3>Adhkar and a daily verse</h3>
+          <p>Morning and evening adhkar after Fajr and Asr, a verse with its source, and reminders for Friday, Ramadan, and other special days. All stored in the extension.</p>
+        </article>
+        <article>
+          <h3>Focus and today’s task</h3>
+          <p>Start a focus session that ends at the next adhan, and keep one task on this device only.</p>
+        </article>
+        <article>
+          <h3>Optional notifications</h3>
+          <p>Off until you turn them on. The browser asks for permission only then, and turning them off removes it.</p>
+        </article>
+      </div>
+      <p class="browsers"><strong>Browsers.</strong> Google Chrome, Microsoft Edge, Brave, Arc, Opera, and Vivaldi, plus other Chromium browsers. Install from the Chrome Web Store or load the folder unpacked.</p>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Straight answers</h2>
+      <article>
+        <h3>Does Prayer Times New Tab use GPS or tracking?</h3>
+        <p>No. It never uses GPS, and it has no ads, no analytics, and no account. Your city is suggested from the device time zone, then you confirm or change it. Aladhan receives that city's coordinates, time zone, and calculation settings only to compute prayer times. Open-Meteo handles city search. Your task, shortcuts, and focus session stay on your device.</p>
+      </article>
+      <article>
+        <h3>Does it work offline?</h3>
+        <p>Yes. The current month of prayer times is saved on your device, so the new tab and optional notifications keep working without a connection. Adhkar, verses, and reminders are stored inside the extension and are not downloaded.</p>
+      </article>
+      <article>
+        <h3>How are prayer times calculated?</h3>
+        <p>Times come from the Aladhan API using the city's coordinates and time zone. On Auto, the extension selects the calculation method commonly used in your country. In settings you can choose another method, Standard or Hanafi Asr, and a 12-hour or 24-hour clock.</p>
+      </article>
+      <article>
+        <h3>Is it free and open source?</h3>
+        <p>Yes. Prayer Times New Tab is free. There is no account and there are no ads. The source code is public on GitHub and the current version is 1.1.0.</p>
+      </article>
+      <article>
+        <h3>Which browsers are supported?</h3>
+        <p>It runs in Chromium browsers: Google Chrome, Microsoft Edge, Brave, Arc, Opera, and Vivaldi. Install it from the Chrome Web Store, or load the project folder as an unpacked extension.</p>
+      </article>
+      <article>
+        <h3>Are prayer notifications required?</h3>
+        <p>No. Notifications are off by default. The browser asks for permission only when you turn them on. Turning them off removes that permission and the scheduled alarms.</p>
+      </article>
+    </section>
+
+    <section id="ar" dir="rtl" lang="ar" class="ar">
+      <p class="kicker">العربية</p>
+      <h2>مواقيت الصلاة لمتصفح كروم — تبويب جديد</h2>
+      <p>مواقيت الصلاة ومواعيد الأذان لأي مدينة في العالم، في كل تبويب جديد. عدّاد حتى الصلاة القادمة، والتاريخ الهجري، وأذكار الصباح والمساء مع مصدر كل نص. بلا إعلانات وبلا تتبع، وتعمل بدون إنترنت.</p>
+      <ul>
+        <li>مواقيت الصلاة لكل دولة ومدينة، والمدينة تُقترح من توقيت الجهاز. لا يُستخدم GPS.</li>
+        <li>مواعيد الأذان مع تنبيه هادئ قبل الموعد بعشر دقائق، ثم لحظة الأذان.</li>
+        <li>التاريخ الهجري والميلادي تحت الساعة.</li>
+        <li>أذكار موثقة المصدر، وآية اليوم، وتذكير الجمعة ورمضان.</li>
+        <li>جلسة تركيز حتى الأذان القادم، ومهمة واحدة لليوم على جهازك فقط.</li>
+        <li>تنبيهات اختيارية تبقى مغلقة حتى تفعّلها، والشهر محفوظ ليعمل دون إنترنت.</li>
+      </ul>
+      <h3>هل تستخدم الإضافة GPS أو التتبع؟</h3>
+      <p>لا. لا يُستخدم GPS، ولا توجد إعلانات أو تحليلات أو حساب. تُقترح المدينة من توقيت الجهاز، ثم تؤكدها أو تغيّرها.</p>
+      <h3>هل تعمل مواعيد الصلاة بدون إنترنت؟</h3>
+      <p>نعم. يُحفظ شهر كامل من مواقيت الصلاة على جهازك، والأذكار والآيات محفوظة داخل الإضافة ولا تُحمَّل من الشبكة.</p>
+      <h3>هل مواقيت الصلاة مجانية؟</h3>
+      <p>نعم. الإضافة مجانية ومفتوحة المصدر، بلا إعلانات وبلا حساب.</p>
+      <div class="actions">
+        <a class="cta" href="https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf">التثبيت من متجر Chrome</a>
+      </div>
+    </section>
+
+    <footer>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="https://github.com/mohamedalwhaidi/prayer-times-newtab">GitHub</a>
+      <a href="https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf">Chrome Web Store</a>
+      <a href="llms.txt">llms.txt</a>
+    </footer>
+  </div>
+</body>
+</html>

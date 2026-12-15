@@ -22,7 +22,7 @@
   };
 
   const DEFAULTS = {
-    loc: null, method: "auto", school: "0", h24: "0", lang: "auto", bg: "time", showSites: true,
+    loc: null, method: "auto", school: "0", h24: "0", lang: "auto", bg: "online", showSites: true,
     locConfirmed: false, notify: false,
     show: { clock: true, dates: true, search: true, next: true, today: true, times: true, reminder: true },
   };
@@ -183,11 +183,17 @@
     return { phase: "none", prayer: null, ms: 0, last, next };
   }
 
-  /* ---------- time-aware backgrounds ---------- */
-  // Period of the day from the local prayer schedule. Each period has a primary image and an
-  // alternate used every third day for gentle day-to-day variation.
-  const BG_POOLS = { night: [2, 6], dawn: [5, 6], day: [4, 3], sunset: [1, 5], dusk: [6, 2] };
-  const BG_ADHAN = 3, BG_FOCUS = 4;
+  /* ---------- time-aware & online backgrounds ---------- */
+  // 15 bundled wallpapers (3 per prayer-time phase) rotating daily, plus dedicated Adhan & Focus picks.
+  const BG_COUNT = 15;
+  const BG_POOLS = {
+    dawn: [1, 2, 3],
+    day: [4, 5, 6],
+    sunset: [7, 8, 9],
+    dusk: [10, 11, 12],
+    night: [13, 14, 15],
+  };
+  const BG_ADHAN = 10, BG_FOCUS = 5;
   function bgPhase(events, today, now, tz) {
     const at = (k) => { const e = events && events.find((x) => x.key === today && x.k === k); return e ? e.at : null; };
     const fajr = at("Fajr"), sunrise = at("Sunrise"), asr = at("Asr"), maghrib = at("Maghrib"), isha = at("Isha");
@@ -208,7 +214,86 @@
   }
   function pickBg(phase, today) {
     const pool = BG_POOLS[phase] || BG_POOLS.night;
-    return keyOrdinal(today) % 3 === 2 ? pool[1] : pool[0];
+    return pool[rotate(today, pool.length, 0)];
+  }
+
+  // Optional online wallpapers via Wikimedia Commons Featured Pictures API (free, keyless, CORS origin=*).
+  const WIKI_BG_TTL = 7 * DAY;
+  const WIKI_BG_QUERIES = [
+    'filetype:bitmap mosque deepcat:"Featured_pictures_on_Wikimedia_Commons"',
+    'filetype:bitmap sunset deepcat:"Featured_pictures_of_landscapes"',
+    'filetype:bitmap mountain deepcat:"Featured_pictures_of_landscapes"',
+    'filetype:bitmap desert deepcat:"Featured_pictures_of_landscapes"',
+  ];
+  const WIKI_EXCLUDE = /\b(boy|girl|man|woman|people|person|portrait|crowd|parade|fireworks|ticketing|football|map|diagram|plan|flag|logo)\b/i;
+  function wikiBgUrl(query, limit) {
+    return "https://commons.wikimedia.org/w/api.php?action=query&generator=search" +
+      `&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=${limit || 24}` +
+      "&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=1920&format=json&origin=*";
+  }
+  function stripHtml(s) {
+    return String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"').replace(/&#0*39;/g, "'").replace(/\s+/g, " ").trim();
+  }
+  function parseWikimediaBg(json) {
+    const pages = Object.values((json && json.query && json.query.pages) || {});
+    const out = [];
+    for (const p of pages) {
+      const ii = p && p.imageinfo && p.imageinfo[0];
+      if (!ii) continue;
+      if (ii.mime !== "image/jpeg" && ii.mime !== "image/png") continue;
+      const w = +ii.width || 0, h = +ii.height || 0;
+      if (w < 1200 || h < 700) continue;
+      const ratio = w / h;
+      if (ratio < 1.3 || ratio > 2.3) continue;
+      const rawTitle = String(p.title || "").replace(/^File:/i, "").replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ").trim();
+      if (!rawTitle || WIKI_EXCLUDE.test(rawTitle)) continue;
+      const url = ii.thumburl || ii.url;
+      if (!url || !/^https:\/\//.test(url)) continue;
+      const page = ii.descriptionurl && /^https:\/\/commons\.wikimedia\.org\//.test(ii.descriptionurl) ? ii.descriptionurl : "";
+      const meta = ii.extmetadata || {};
+      const author = stripHtml(meta.Artist && meta.Artist.value).slice(0, 60);
+      const license = stripHtml(meta.LicenseShortName && meta.LicenseShortName.value).slice(0, 32);
+      out.push({ url, page, title: rawTitle.slice(0, 80), author, license });
+    }
+    return out;
+  }
+  function interleavePools(lists) {
+    const seen = new Set(), out = [];
+    let max = 0;
+    for (const l of lists || []) if (l.length > max) max = l.length;
+    for (let i = 0; i < max; i++) {
+      for (const l of lists || []) {
+        const item = l[i];
+        if (!item || !item.url || seen.has(item.url)) continue;
+        seen.add(item.url);
+        out.push(item);
+      }
+    }
+    return out;
+  }
+  async function syncOnlineBg(store, fetchImpl, now, force) {
+    let cached = await store.get("onlineBg");
+    if (!force && cached && Array.isArray(cached.items) && cached.items.length >= 8 && now - (cached.fetchedAt || 0) < WIKI_BG_TTL) {
+      return { items: cached.items, fetched: false, error: null };
+    }
+    let error = null;
+    const lists = await Promise.all(WIKI_BG_QUERIES.map(async (q) => {
+      try {
+        const r = await fetchImpl(wikiBgUrl(q, 24));
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return parseWikimediaBg(await r.json());
+      } catch (e) { error = e; return []; }
+    }));
+    const items = interleavePools(lists);
+    if (items.length) {
+      await store.set({ onlineBg: { items, fetchedAt: now } });
+      return { items, fetched: true, error: null };
+    }
+    return { items: (cached && cached.items) || [], fetched: false, error };
+  }
+  function pickOnlineBg(items, today, offset) {
+    return Array.isArray(items) && items.length ? items[rotate(today, items.length, offset || 0)] : null;
   }
 
   /* ---------- reminders ---------- */
@@ -311,10 +396,12 @@
   }
 
   return {
-    PRAYERS, ADHAN, NAMES, DEFAULTS, FALLBACK, BG_POOLS, BG_ADHAN, BG_FOCUS, ALARM_PREFIX, SOON_MS, NOW_MS, ELAPSED_MS, MIN, DAY,
+    PRAYERS, ADHAN, NAMES, DEFAULTS, FALLBACK, BG_COUNT, BG_POOLS, BG_ADHAN, BG_FOCUS, WIKI_BG_QUERIES, WIKI_BG_TTL,
+    ALARM_PREFIX, SOON_MS, NOW_MS, ELAPSED_MS, MIN, DAY,
     mergeSettings, partsIn, dateKey, keyParts, keyOrdinal, addDays, todayKey, weekdayOf, tzOffset, zonedToEpoch,
     cleanHM, cacheKey, calendarUrl, parseCalendar, syncTimes, nearestDay, buildEvents, prayerState,
-    bgPhase, pickBg, adhkarWindow, specialDays, rotate, startFocus, focusActive, taskFor,
+    bgPhase, pickBg, wikiBgUrl, parseWikimediaBg, interleavePools, syncOnlineBg, pickOnlineBg,
+    adhkarWindow, specialDays, rotate, startFocus, focusActive, taskFor,
     normalizeUrl, siteId, mergeShortcuts, movePin, upcomingAlarms, parseAlarm, deviceLocation, fmtDur, pad,
   };
 });

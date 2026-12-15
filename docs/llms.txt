@@ -1,0 +1,18 @@
+# Prayer Times New Tab
+
+> Free Chromium new-tab extension for prayer times, an adhan countdown, the Hijri date, and sourced adhkar. Version 1.2.0. No ads, no tracking, no GPS, and no account.
+
+Prayer Times New Tab replaces the new tab page. The city is suggested from the device time zone and confirmed by the user. GPS is never used. Prayer times are calculated by the Aladhan API from the city coordinates and time zone, then saved for the current month, so the page and optional notifications work offline. On Auto, the extension uses the calculation method commonly used in that country. The user can choose another method, the Asr calculation, and a 12-hour or 24-hour clock.
+
+Morning and evening adhkar, a daily verse, and Friday and special-day reminders are packaged in the extension with their sources. Nothing is downloaded to show them. A focus session can run until the next adhan. One task for today and pinned shortcuts stay on the device. Notifications are optional and stay off until the user turns them on. The browser asks for the notifications permission only at that moment.
+
+The interface is English and Arabic. It runs in Google Chrome, Microsoft Edge, Brave, Arc, Opera, Vivaldi, and other Chromium browsers. Chrome Web Store listing locales also include Turkish, Indonesian, French, Urdu, and Malay.
+
+Aladhan receives the suggested or selected city's coordinates, time zone, and calculation settings. Open-Meteo receives city-search text and the interface language. Daily online wallpapers are fetched from Wikimedia Commons Featured Pictures (users can switch to 15 built-in offline wallpapers anytime). The developer does not receive or sell user data. There are no ads and no analytics.
+
+## Links
+
+- [Website](https://mohamedalwhaidi.github.io/prayer-times-newtab/): Canonical product page
+- [Chrome Web Store](https://chromewebstore.google.com/detail/mbkeanhggbcbfgdbcilcicjfhjcijlcf): Install the extension
+- [GitHub](https://github.com/mohamedalwhaidi/prayer-times-newtab): Source code
+- [Privacy Policy](https://mohamedalwhaidi.github.io/prayer-times-newtab/privacy.html): What stays on the device and what is sent to Aladhan and Open-Meteo

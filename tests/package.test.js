@@ -10,7 +10,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "u
 const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
 
 test("manifest: minor version bump, service worker, opt-in notifications", () => {
-  assert.equal(manifest.version, "1.1.0");
+  assert.equal(manifest.version, "1.2.0");
   assert.equal(manifest.background.service_worker, "background.js");
   assert.ok(manifest.permissions.includes("alarms"));
   assert.ok(!manifest.permissions.includes("notifications"), "notifications must stay optional");
@@ -48,8 +48,39 @@ test("build.sh packages every runtime file", () => {
   const zip = path.join(root, out.trim().split("\n").pop());
   const list = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).split("\n");
   const needed = ["manifest.json", "newtab.html", "style.css", "app.js", "core.js", "content.js", "background.js", "locations.js",
-    "_locales/en/messages.json", "_locales/ar/messages.json", "icons/icon-128.png", "img/bg/1.jpg", "img/bg/6.jpg"];
+    "_locales/en/messages.json", "_locales/ar/messages.json", "icons/icon-128.png",
+    ...Array.from({ length: 15 }, (_, i) => `img/bg/${i + 1}.jpg`)];
   for (const f of needed) assert.ok(list.includes(f), `zip is missing ${f}`);
   assert.ok(!list.some((f) => f.startsWith("tests/") || f === "package.json"), "dev files stay out of the package");
-  assert.match(zip, /prayer-times-newtab-1\.1\.0\.zip$/);
+  assert.match(zip, /prayer-times-newtab-1\.2\.0\.zip$/);
+
+  const localeRoot = path.join(root, "_locales");
+  const locales = fs.readdirSync(localeRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  assert.ok(locales.includes("en") && locales.includes("ar"));
+  for (const locale of locales) {
+    const raw = fs.readFileSync(path.join(localeRoot, locale, "messages.json"), "utf8");
+    const messages = JSON.parse(raw);
+    assert.equal(typeof messages.appName.message, "string", `${locale} appName`);
+    assert.ok(messages.appName.message.length > 0 && messages.appName.message.length <= 75, `${locale} appName length`);
+    assert.equal(typeof messages.shortName.message, "string", `${locale} shortName`);
+    assert.ok(messages.shortName.message.length > 0, `${locale} shortName`);
+    assert.equal(typeof messages.appDesc.message, "string", `${locale} appDesc`);
+    assert.ok(messages.appDesc.message.length > 0 && messages.appDesc.message.length <= 132, `${locale} appDesc length ${messages.appDesc.message.length}`);
+    assert.ok(list.includes(`_locales/${locale}/messages.json`), `zip is missing _locales/${locale}/messages.json`);
+  }
+});
+
+test("docs site exposes SEO and GEO files", () => {
+  for (const file of ["docs/index.html", "docs/robots.txt", "docs/sitemap.xml", "docs/llms.txt"]) {
+    assert.ok(fs.existsSync(path.join(root, file)), `missing ${file}`);
+  }
+  const index = fs.readFileSync(path.join(root, "docs/index.html"), "utf8");
+  const match = index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(match, "index.html is missing JSON-LD");
+  const data = JSON.parse(match[1]);
+  const types = data["@graph"].map((node) => node["@type"]);
+  assert.ok(types.includes("SoftwareApplication"));
+  assert.ok(types.includes("FAQPage"));
 });
