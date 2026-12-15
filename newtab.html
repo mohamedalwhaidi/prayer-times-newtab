@@ -7,30 +7,43 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg" id="bg"></div>
-  <div class="shade"></div>
+  <div class="bg" id="bgA" aria-hidden="true"></div>
+  <div class="bg" id="bgB" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
 
   <button class="gear" id="openSettings" aria-label="Settings" data-i18n-title="settings">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
 
   <main>
-    <button class="place" id="placeBtn"><span id="place">…</span></button>
-    <div class="clock" id="clock">--:--</div>
-    <div class="dates"><span id="greg"></span><span class="dot">·</span><span id="hijri"></span></div>
+    <div class="place-row">
+      <button class="place" id="placeBtn"><span id="place">…</span></button>
+      <div class="confirm" id="confirm" role="group" hidden>
+        <span id="confirmText"></span>
+        <button id="confirmYes" data-i18n="confirm"></button><span class="sep" id="confirmSep" aria-hidden="true">·</span><button id="confirmChange"></button>
+      </div>
+    </div>
+    <div class="clock" id="clock" data-el="clock" dir="ltr">--:--</div>
+    <div class="dates" data-el="dates"><span id="greg"></span><span class="dot" id="dot">·</span><span id="hijri"></span></div>
 
-    <form class="search" action="https://www.google.com/search" method="get">
-      <input name="q" data-i18n-ph="search" autofocus autocomplete="off">
+    <form class="search" data-el="search" action="https://www.google.com/search" method="get" role="search">
+      <input name="q" data-i18n-ph="search" data-i18n-title="search" autofocus autocomplete="off">
     </form>
 
-    <section class="next">
-      <div class="next-label" data-i18n="next"></div>
+    <section class="next" id="next" data-el="next">
+      <div class="next-label" id="nextLabel" aria-live="polite"></div>
       <div class="next-name" id="nextName">…</div>
-      <div class="next-count" id="nextCount"></div>
+      <div class="next-count" id="nextCount" dir="ltr"></div>
     </section>
 
-    <ul class="times" id="times"></ul>
-    <div class="status" id="status"></div>
+    <div class="today" id="today" data-el="today">
+      <div class="task" id="task"></div>
+      <button class="focus-btn" id="focusBtn" hidden></button>
+    </div>
+
+    <ul class="times" id="times" data-el="times"></ul>
+    <section class="reminder" id="reminder" data-el="reminder"></section>
+    <div class="status" id="status" role="status"></div>
 
     <nav class="sites" id="sites"></nav>
   </main>
@@ -109,16 +122,47 @@
         <span class="lbl" data-i18n="background"></span>
         <div class="thumbs" id="thumbs"></div>
       </div>
-      <label class="switch-row">
-        <span data-i18n="showSites"></span>
-        <input type="checkbox" id="showSites" class="switch">
-      </label>
+    </section>
+
+    <section class="group">
+      <h3 data-i18n="customize"></h3>
+      <label class="switch-row"><span data-i18n="el_clock"></span><input type="checkbox" class="switch" data-show="clock"></label>
+      <label class="switch-row"><span data-i18n="el_dates"></span><input type="checkbox" class="switch" data-show="dates"></label>
+      <label class="switch-row"><span data-i18n="el_search"></span><input type="checkbox" class="switch" data-show="search"></label>
+      <label class="switch-row"><span data-i18n="el_next"></span><input type="checkbox" class="switch" data-show="next"></label>
+      <label class="switch-row"><span data-i18n="el_today"></span><input type="checkbox" class="switch" data-show="today"></label>
+      <label class="switch-row"><span data-i18n="el_times"></span><input type="checkbox" class="switch" data-show="times"></label>
+      <label class="switch-row"><span data-i18n="el_reminder"></span><input type="checkbox" class="switch" data-show="reminder"></label>
+      <label class="switch-row"><span data-i18n="showSites"></span><input type="checkbox" id="showSites" class="switch"></label>
+    </section>
+
+    <section class="group" id="pinsGroup">
+      <h3 data-i18n="pins"></h3>
+      <p class="hint" data-i18n="pinsHint"></p>
+      <ul class="pin-list" id="pinList"></ul>
+      <form class="pin-form" id="pinForm" autocomplete="off">
+        <input id="pinTitle" maxlength="40" dir="auto" data-i18n-ph="pinTitle" data-i18n-title="pinTitle">
+        <input id="pinUrl" dir="ltr" inputmode="url" data-i18n-ph="pinUrl" data-i18n-title="pinUrl">
+        <div class="pin-actions">
+          <button type="submit" class="btn" id="pinSubmit"></button>
+          <button type="button" class="link" id="pinCancel" data-i18n="cancel" hidden></button>
+        </div>
+        <p class="hint" id="pinMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="group">
+      <h3 data-i18n="notifications"></h3>
+      <label class="switch-row"><span data-i18n="notify"></span><input type="checkbox" id="notify" class="switch"></label>
+      <p class="hint" id="notifyMsg" role="status"></p>
     </section>
 
     <p class="credit" data-i18n="credit"></p>
   </aside>
 
   <script src="locations.js"></script>
+  <script src="core.js"></script>
+  <script src="content.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

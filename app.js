@@ -1,8 +1,9 @@
 "use strict";
+/* New tab page. Pure logic lives in core.js (PT); reminders in content.js (PTContent). */
 
 /* ---------- constants ---------- */
 const BG_COUNT = 6;
-const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const MAX_PINS = 8;
 const METHODS = [
   [3, "Muslim World League"], [2, "ISNA (North America)"], [5, "Egyptian General Authority of Survey"],
   [4, "Umm Al-Qura, Makkah"], [1, "University of Islamic Sciences, Karachi"], [7, "University of Tehran"],
@@ -11,8 +12,7 @@ const METHODS = [
   [16, "Dubai"], [17, "JAKIM Malaysia"], [18, "Tunisia"], [19, "Algeria"], [20, "KEMENAG Indonesia"],
   [21, "Morocco"], [22, "Lisbon, Portugal"], [23, "Jordan Awqaf"],
 ];
-const FALLBACK = { name: "Makkah", cc: "SA", lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh" };
-const DEFAULTS = { loc: null, method: "auto", school: "0", h24: "0", lang: "auto", bg: "random", showSites: true };
+const ELEMENTS = ["clock", "dates", "search", "next", "today", "times", "reminder"];
 
 const T = {
   ar: {
@@ -20,79 +20,112 @@ const T = {
     search: "ابحث في Google", next: "الصلاة القادمة", settings: "الإعدادات", country: "الدولة", city: "المدينة",
     searchCity: "ابحث عن مدينتك", searchCityPh: "ابحث عن أي مدينة في العالم…", method: "طريقة الحساب",
     asr: "حساب العصر", shafi: "الجمهور", hanafi: "حنفي", clockFmt: "نظام الساعة", lang: "اللغة",
-    auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgRandom: "عشوائية في كل تبويب", bgNone: "بدون صورة",
-    bgN: "خلفية", showSites: "إظهار المواقع الأكثر زيارة", useDevice: "↺ رجوع لموقع جهازي",
-    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo. لا يتم جمع أي بيانات شخصية.",
-    offline: "بدون اتصال: يتم عرض آخر مواعيد محفوظة", failed: "تعذر تحميل المواعيد، تحقق من الاتصال",
+    auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgTime: "حسب الوقت", bgN: "خلفية",
+    showSites: "الاختصارات والمواقع الأكثر زيارة", useDevice: "↺ رجوع لموقع جهازي",
+    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo. المهام والاختصارات تبقى على جهازك. لا يتم جمع أي بيانات شخصية.",
+    offline: "بدون اتصال: مواعيد تقريبية من آخر بيانات محفوظة", failed: "تعذر تحميل المواعيد، تحقق من الاتصال",
     noResults: "لا توجد نتائج", am: "ص", pm: "م", hijriSuffix: "هـ",
-    names: { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" },
+    soon: "اقترب وقت", now: "حان الآن وقت", adhanNow: "الأذان الآن", since: "مضى على أذان",
+    iftar: "الإفطار بعد", suhoor: "ينتهي السحور بعد", focusUntil: "تركيز حتى", focusBtn: "ركّز حتى", endFocus: "إنهاء التركيز",
+    addTask: "＋ مهمة اليوم", taskPh: "اكتب مهمة اليوم ثم Enter", removeTask: "حذف المهمة", editTask: "تعديل المهمة", tomorrow: "غداً",
+    confirm: "تأكيد", change: "تغيير", pickCity: "اختر مدينتك",
+    morning: "أذكار الصباح", evening: "أذكار المساء", verse: "آية اليوم", meaning: "المعنى", nextItem: "التالي",
+    customize: "تخصيص الصفحة", el_clock: "الساعة", el_dates: "التاريخ", el_search: "مربع البحث", el_next: "الصلاة القادمة والعدّاد",
+    el_today: "مهمة اليوم ووضع التركيز", el_times: "بطاقات الصلوات", el_reminder: "الآية والأذكار",
+    pins: "الاختصارات المثبتة", pinTitle: "الاسم (اختياري)", pinUrl: "الرابط", addPin: "إضافة", savePin: "حفظ", cancel: "إلغاء",
+    badUrl: "أدخل رابطاً صحيحاً مثل example.com", pinsFull: "الحد الأقصى 8 اختصارات", editSites: "تعديل الاختصارات",
+    up: "تحريك لأعلى", down: "تحريك لأسفل", edit: "تعديل", del: "حذف", pinsHint: "تظهر الاختصارات المثبتة أولاً، ثم المواقع الأكثر زيارة. تُحفظ على هذا الجهاز فقط.",
+    notifications: "التنبيهات", notify: "تنبيه عند وقت كل صلاة", notifyHint: "يعمل حتى بدون تبويب مفتوح. سيطلب Chrome الإذن عند التفعيل.",
+    notifyDenied: "لم يُمنح الإذن، لن تظهر التنبيهات.", notifyOn: "سيصلك تنبيه عند وقت كل صلاة.", notifyNA: "متاح فقط عند التثبيت كإضافة.",
+    names: PT.NAMES.ar,
   },
   en: {
     location: "Location", calc: "Calculation", appearance: "Appearance", h12: "12-hour", h24: "24-hour", random: "Random", none: "None",
     search: "Search Google", next: "Next prayer", settings: "Settings", country: "Country", city: "City",
     searchCity: "Search for your city", searchCityPh: "Search any city in the world…", method: "Calculation method",
     asr: "Asr calculation", shafi: "Standard", hanafi: "Hanafi", clockFmt: "Clock", lang: "Language",
-    auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgRandom: "Random on every tab", bgNone: "No image",
-    bgN: "Background", showSites: "Show most visited sites", useDevice: "↺ Reset to my device location",
-    credit: "Times from Aladhan.com, city search by Open-Meteo. No personal data is collected.",
-    offline: "Offline: showing last saved times", failed: "Couldn't load prayer times, check your connection",
+    auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgTime: "Follow the day", bgN: "Background",
+    showSites: "Shortcuts and most visited sites", useDevice: "↺ Reset to my device location",
+    credit: "Times from Aladhan.com, city search by Open-Meteo. Your task and shortcuts stay on this device. No personal data is collected.",
+    offline: "Offline: approximate times from the last saved data", failed: "Couldn't load prayer times, check your connection",
     noResults: "No results", am: "AM", pm: "PM", hijriSuffix: "AH",
-    names: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+    soon: "Almost time for", now: "It's time for", adhanNow: "Adhan now", since: "Time since the adhan of",
+    iftar: "Iftar in", suhoor: "Suhoor ends in", focusUntil: "Focus until", focusBtn: "Focus until", endFocus: "End focus",
+    addTask: "＋ Today's task", taskPh: "Type today's task, then Enter", removeTask: "Remove task", editTask: "Edit task", tomorrow: "Tomorrow",
+    confirm: "Confirm", change: "Change", pickCity: "Choose your city",
+    morning: "Morning adhkar", evening: "Evening adhkar", verse: "Verse of the day", meaning: "Meaning", nextItem: "Next",
+    customize: "Customize page", el_clock: "Clock", el_dates: "Dates", el_search: "Search box", el_next: "Next prayer and countdown",
+    el_today: "Today's task and focus", el_times: "Prayer cards", el_reminder: "Verse and adhkar",
+    pins: "Pinned shortcuts", pinTitle: "Name (optional)", pinUrl: "Link", addPin: "Add", savePin: "Save", cancel: "Cancel",
+    badUrl: "Enter a valid link like example.com", pinsFull: "Up to 8 shortcuts", editSites: "Edit shortcuts",
+    up: "Move up", down: "Move down", edit: "Edit", del: "Remove", pinsHint: "Pinned shortcuts come first, then your most visited sites. Saved on this device only.",
+    notifications: "Notifications", notify: "Notify me at each prayer time", notifyHint: "Works even with no tab open. Chrome will ask for permission.",
+    notifyDenied: "Permission not granted, no notifications will be shown.", notifyOn: "You'll get a notification at each prayer time.", notifyNA: "Only available when installed as an extension.",
+    names: PT.NAMES.en,
   },
 };
 
 /* ---------- helpers ---------- */
 const $ = (id) => document.getElementById(id);
-const hasChrome = typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync;
-const pad = (n) => String(n).padStart(2, "0");
+const hasChrome = typeof chrome !== "undefined" && !!(chrome.storage && chrome.storage.sync);
+const pad = PT.pad;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-let S = { ...DEFAULTS };   // settings
-let L = "ar";              // active language
-let loc = FALLBACK;        // active location
-let data = null;           // { key, dateKey, timings, hijri }
+const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
+// Private, device-only data (times cache, task, pins, focus). chrome.storage.local is shared with
+// the service worker and every open tab.
+const local = hasChrome ? {
+  get: async (k) => (await chrome.storage.local.get(k))[k],
+  set: (o) => chrome.storage.local.set(o),
+  remove: (k) => chrome.storage.local.remove(k),
+} : {
+  get: async (k) => lsGet("pt:" + k),
+  set: async (o) => { for (const k of Object.keys(o)) lsSet("pt:" + k, o[k]); },
+  remove: async (k) => { try { localStorage.removeItem("pt:" + k); } catch {} },
+};
+
+let S = PT.mergeSettings();   // settings (chrome.storage.sync)
+let L = "ar";                 // active language
+let loc = PT.FALLBACK;        // active location
+let locMatched = true;        // device time zone matched a known city
+let cache = { days: {} };     // { key, days: { "DD-MM-YYYY": { t, hijri } } }
+let ev = { events: [], approx: false, srcToday: null };
+let today = "";
+let lastError = null;
+let retry = { at: 0, delay: 30000 };
+let focus = null, task = null, pins = [], topSites = [];
+let editingTask = false, editingPin = -1;
+let remOffset = 0, remVerse = false, remSig = "";
+let lastLabel = "";
+const randomBg = 1 + Math.floor(Math.random() * BG_COUNT);
+
 async function loadSettings() {
-  if (hasChrome) S = { ...DEFAULTS, ...(await chrome.storage.sync.get(DEFAULTS)) };
-  else S = { ...DEFAULTS, ...(lsGet("settings") || {}) };
+  if (hasChrome) S = PT.mergeSettings(await chrome.storage.sync.get(null));
+  else S = PT.mergeSettings(lsGet("settings"));
 }
 async function saveSettings() {
   if (hasChrome) await chrome.storage.sync.set(S);
   else lsSet("settings", S);
 }
 
-function deviceLocation() {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  for (const [cc, zones] of Object.entries(ZONES))
-    for (const [name, lat, lng, ztz] of zones)
-      if (ztz === tz) return { name, cc, lat, lng, tz };
-  return FALLBACK;
+function resolveLoc() {
+  const d = PT.deviceLocation(typeof ZONES !== "undefined" ? ZONES : {}, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  locMatched = !!S.loc || d.matched;
+  loc = S.loc || d.loc;
 }
 
 function countryName(cc) {
   try { return new Intl.DisplayNames([L], { type: "region" }).of(cc); } catch { return cc; }
 }
-
-// Wall-clock now in the location's time zone.
-function nowIn(tz) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
-    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-  }).formatToParts(new Date()).map((x) => [x.type, x.value]));
-  return { dateKey: `${p.day}-${p.month}-${p.year}`, secs: +p.hour * 3600 + +p.minute * 60 + +p.second };
-}
-
-const toSecs = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 3600 + m * 60; };
 function fmtTime(h, m) {
   if (S.h24 === "1") return `${pad(h)}:${pad(m)}`;
   return `${h % 12 || 12}:${pad(m)} ${h < 12 ? T[L].am : T[L].pm}`;
 }
-const fmtHM = (hm) => { const [h, m] = hm.split(" ")[0].split(":").map(Number); return fmtTime(h, m); };
+const fmtAt = (at) => { const p = PT.partsIn(at, loc.tz); return fmtTime(p.h, p.mi); };
 const sep = () => (L === "ar" ? "، " : ", ");
-const fmtDur = (s) => `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
 
 /* ---------- i18n ---------- */
 function applyLang() {
@@ -101,112 +134,394 @@ function applyLang() {
   document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T[L][el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = T[L][el.dataset.i18nPh]; });
-  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = T[L][el.dataset.i18nTitle]; });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = T[L][el.dataset.i18nTitle]; el.setAttribute("aria-label", el.title); });
+  lastLabel = ""; remSig = "";
 }
 
 // City names from tz data are English; look up the localized name once and cache it.
 async function cityName(l) {
   if (L === "en") return l.name;
   const key = `${l.cc}|${l.name}|${L}`;
-  const cache = lsGet("cityNames") || {};
-  if (cache[key]) return cache[key];
+  const names = lsGet("cityNames") || {};
+  if (names[key]) return names[key];
   try {
     const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(l.name)}&count=10&language=${L}`);
     const j = await r.json();
     const hit = (j.results || []).find((x) => x.country_code === l.cc && Math.abs(x.latitude - l.lat) < 1 && Math.abs(x.longitude - l.lng) < 1);
     if (!hit) return l.name;
-    cache[key] = hit.name;
-    lsSet("cityNames", cache);
+    names[key] = hit.name;
+    lsSet("cityNames", names);
     return hit.name;
   } catch { return l.name; }
 }
 
-/* ---------- prayer times ---------- */
-async function fetchTimes(dateKey) {
-  const method = S.method === "auto" ? "" : `&method=${S.method}`;
-  const key = `${loc.lat},${loc.lng},${loc.tz},${S.method},${S.school}`;
-  const cached = lsGet("times");
-  if (cached && cached.key === key && cached.dateKey === dateKey) return cached;
-
-  try {
-    const url = `https://api.aladhan.com/v1/timings/${dateKey}?latitude=${loc.lat}&longitude=${loc.lng}` +
-      `&timezonestring=${encodeURIComponent(loc.tz)}&school=${S.school}${method}`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    const out = { key, dateKey, timings: j.data.timings, hijri: j.data.date.hijri };
-    lsSet("times", out);
-    $("status").textContent = "";
-    return out;
-  } catch {
-    if (cached && cached.key === key) { $("status").textContent = T[L].offline; return cached; }
-    $("status").textContent = T[L].failed;
-    return null;
-  }
+/* ---------- location (first-use confirmation) ---------- */
+function renderPlace() {
+  const shown = loc;
+  const set = (n) => {
+    const label = `${n}${sep()}${countryName(loc.cc)}`;
+    $("place").textContent = `📍 ${label}`;
+    $("confirmText").textContent = label + (L === "ar" ? "؟" : "?");
+  };
+  set(loc.name);
+  cityName(loc).then((n) => { if (shown === loc) { set(n); $("locName").textContent = n; } });
+  const ask = !S.loc && !S.locConfirmed;
+  $("placeBtn").hidden = ask;
+  $("confirm").hidden = !ask;
+  $("confirmText").hidden = !locMatched;
+  $("confirmYes").hidden = !locMatched;
+  $("confirmSep").hidden = !locMatched;
+  $("confirmChange").textContent = locMatched ? T[L].change : T[L].pickCity;
 }
 
-async function refresh() {
-  const { dateKey } = nowIn(loc.tz);
-  const shown = loc;
-  $("place").textContent = `📍 ${loc.name}${sep()}${countryName(loc.cc)}`;
-  cityName(loc).then((n) => { if (shown === loc) { $("place").textContent = `📍 ${n}${sep()}${countryName(loc.cc)}`; $("locName").textContent = n; } });
+/* ---------- prayer times ---------- */
+async function loadTimes(force) {
+  const now = Date.now();
+  if (!force && now < retry.at) return;
+  const r = await PT.syncTimes(local, fetch, loc, S, now);
+  cache = r.cache;
+  lastError = r.complete ? null : (r.error || new Error("incomplete"));
+  if (r.complete) retry = { at: 0, delay: 30000 };
+  else { retry.at = now + retry.delay; retry.delay = Math.min(retry.delay * 2, 15 * 60000); }
+  render();
+}
+
+function render() {
+  const now = Date.now();
+  today = PT.todayKey(loc.tz, now);
+  ev = PT.buildEvents(cache.days, today, loc.tz);
+  renderPlace();
   $("greg").textContent = new Intl.DateTimeFormat(L === "ar" ? "ar-u-nu-latn" : "en", {
     timeZone: loc.tz, weekday: "long", day: "numeric", month: "long", year: "numeric",
-  }).format(new Date());
+  }).format(new Date(now));
 
-  data = await fetchTimes(dateKey);
-  if (!data) { $("times").innerHTML = ""; $("hijri").textContent = ""; $("nextName").textContent = "—"; return; }
+  const has = ev.events.length > 0;
+  $("status").textContent = !has ? (lastError ? T[L].failed : "") : ev.approx ? T[L].offline : "";
+  const day = has && !ev.approx ? cache.days[today] : null;
+  const h = day && day.hijri;
+  $("hijri").textContent = h ? `${h.day} ${L === "ar" ? h.ar : h.en} ${h.year} ${T[L].hijriSuffix}` : "";
+  $("dot").hidden = !h;
 
-  const h = data.hijri;
-  $("hijri").textContent = `${h.day} ${L === "ar" ? h.month.ar : h.month.en} ${h.year} ${T[L].hijriSuffix}`;
-  $("times").innerHTML = PRAYERS.map((k) =>
-    `<li data-k="${k}"><div class="n">${T[L].names[k]}</div><div class="t">${fmtHM(data.timings[k])}</div></li>`).join("");
+  if (!has) { $("times").innerHTML = ""; }
+  else {
+    const todays = ev.events.filter((e) => e.key === today);
+    $("times").innerHTML = todays.map((e) =>
+      `<li data-k="${e.k}"><div class="n">${T[L].names[e.k]}</div><div class="t" dir="ltr">${fmtAt(e.at)}</div><div class="tag"></div></li>`).join("");
+  }
+  lastLabel = ""; remSig = "";
   tick();
 }
 
-function tick() {
-  const now = nowIn(loc.tz);
-  const h = Math.floor(now.secs / 3600), m = Math.floor(now.secs / 60) % 60;
-  $("clock").innerHTML = S.h24 === "1" ? `${pad(h)}:${pad(m)}` : `${h % 12 || 12}:${pad(m)}<small>${h < 12 ? T[L].am : T[L].pm}</small>`;
-  if (!data) return;
-  if (data.dateKey !== now.dateKey) { refresh(); return; }
-
-  const t = data.timings;
-  const list = PRAYERS.filter((k) => k !== "Sunrise");
-  let next = list.find((k) => toSecs(t[k]) > now.secs);
-  const wait = next ? toSecs(t[next]) - now.secs : 86400 - now.secs + toSecs(t.Fajr);
-  next = next || "Fajr";
-  $("nextName").textContent = T[L].names[next];
-  $("nextCount").textContent = fmtDur(wait);
-  document.querySelectorAll(".times li").forEach((li) => {
-    li.classList.toggle("active", li.dataset.k === next);
-    li.classList.toggle("past", toSecs(t[li.dataset.k]) <= now.secs && li.dataset.k !== next);
-  });
+function setNext(label, name, count) {
+  if (label !== lastLabel) { $("nextLabel").textContent = label; lastLabel = label; }
+  $("nextName").textContent = name;
+  $("nextCount").textContent = count;
 }
 
-/* ---------- background ---------- */
-function applyBg() {
-  const el = $("bg");
-  el.classList.remove("ready");
-  if (S.bg === "none") { el.style.backgroundImage = ""; return; }
-  const n = S.bg === "random" ? 1 + Math.floor(Math.random() * BG_COUNT) : +S.bg;
+function tick() {
+  const now = Date.now();
+  const p = PT.partsIn(now, loc.tz);
+  $("clock").innerHTML = S.h24 === "1" ? `${pad(p.h)}:${pad(p.mi)}`
+    : `${p.h % 12 || 12}:${pad(p.mi)}<small>${p.h < 12 ? T[L].am : T[L].pm}</small>`;
+
+  if (PT.todayKey(loc.tz, now) !== today) { render(); loadTimes(); return; }
+  if (!ev.events.length) { setNext(T[L].next, "—", ""); applyBg(null); return; }
+
+  if (focus && !PT.focusActive(focus, now)) { focus = null; local.remove("focus"); }
+  const st = PT.prayerState(ev.events, now);
+  const N = T[L].names;
+  const ramadan = !!(cache.days[today] && cache.days[today].hijri && cache.days[today].hijri.month === 9);
+
+  if (focus) setNext(T[L].focusUntil, N[focus.prayer], PT.fmtDur(focus.until - now));
+  else if (st.phase === "now") setNext(T[L].now, N[st.prayer], T[L].adhanNow);
+  else if (st.phase === "elapsed") setNext(T[L].since, N[st.prayer], PT.fmtDur(st.ms));
+  else if (st.phase === "soon" || st.phase === "countdown") {
+    let label = st.phase === "soon" ? T[L].soon : T[L].next;
+    if (ramadan && st.phase === "countdown" && st.prayer === "Maghrib") label = T[L].iftar;
+    if (ramadan && st.phase === "countdown" && st.prayer === "Fajr") label = T[L].suhoor;
+    setNext(label, N[st.prayer], PT.fmtDur(st.ms));
+  } else setNext(T[L].next, "—", "");
+  $("next").dataset.phase = focus ? "focus" : st.phase;
+
+  // Cards: gold for the active prayer; tomorrow's Fajr after Isha.
+  const activeEv = st.phase === "now" || st.phase === "elapsed" ? st.last : st.next;
+  document.querySelectorAll("#times li").forEach((li) => {
+    const k = li.dataset.k;
+    const todayEv = ev.events.find((e) => e.key === today && e.k === k);
+    const isActive = !!(activeEv && activeEv.k === k && (activeEv.key === today || (k === "Fajr" && activeEv.at > todayEv.at)));
+    const showTomorrow = isActive && activeEv.key !== today;
+    const tEl = li.querySelector(".t"), tag = li.querySelector(".tag");
+    const txt = fmtAt(showTomorrow ? activeEv.at : todayEv.at);
+    if (tEl.textContent !== txt) tEl.textContent = txt;
+    tag.textContent = showTomorrow ? T[L].tomorrow : "";
+    li.classList.toggle("active", isActive);
+    li.classList.toggle("soon", isActive && st.phase === "soon" && !focus);
+    li.classList.toggle("past", !isActive && todayEv.at <= now);
+  });
+
+  renderToday(st);
+  renderReminder(now);
+  document.body.classList.toggle("focusing", !!focus);
+  applyBg(st);
+}
+
+/* ---------- backgrounds (two layers, crossfade) ---------- */
+let bgCur = -1, bgTop = 0;
+function desiredBg(st) {
+  if (S.bg === "none") return 0;
+  if (S.bg === "random") return randomBg;
+  if (S.bg === "time") {
+    if (focus) return PT.BG_FOCUS;
+    if (st && st.phase === "now") return PT.BG_ADHAN;
+    return PT.pickBg(PT.bgPhase(ev.events, today || PT.todayKey(loc.tz, Date.now()), Date.now(), loc.tz), today || "01-01-2000");
+  }
+  const n = +S.bg;
+  return n >= 1 && n <= BG_COUNT ? n : randomBg;
+}
+function applyBg(st) {
+  if (S.bg === "time") document.body.dataset.phase = PT.bgPhase(ev.events, today, Date.now(), loc.tz);
+  else delete document.body.dataset.phase;
+  const n = desiredBg(st);
+  if (n === bgCur) return;
+  bgCur = n;
+  const layers = [$("bgA"), $("bgB")];
+  if (!n) { layers.forEach((l) => l.classList.remove("on")); return; }
   const src = `img/bg/${n}.jpg`;
   const img = new Image();
-  img.onload = () => { el.style.backgroundImage = `url("${src}")`; el.classList.add("ready"); };
+  img.onload = () => {
+    if (bgCur !== n) return;
+    const old = layers[bgTop], nxt = layers[bgTop ^ 1];
+    nxt.style.backgroundImage = `url("${src}")`;
+    nxt.style.zIndex = "1"; old.style.zIndex = "0";
+    nxt.classList.add("on");
+    bgTop ^= 1;
+    // Keep the old photo underneath until the new one is fully in, so we never fade through the base color.
+    setTimeout(() => { if (layers[bgTop] === nxt) old.classList.remove("on"); }, reducedMotion() ? 0 : 1300);
+  };
   img.src = src;
 }
 
-/* ---------- most visited ---------- */
-function applySites() {
-  const nav = $("sites");
-  nav.innerHTML = "";
-  if (!S.showSites || !(typeof chrome !== "undefined" && chrome.topSites)) return;
-  chrome.topSites.get((sites) => {
-    nav.innerHTML = sites.slice(0, 8).map((s) => {
-      const icon = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(s.url)}&size=32`);
-      return `<a href="${esc(s.url)}" title="${esc(s.title)}"><img src="${icon}" alt=""><span>${esc(s.title || new URL(s.url).hostname)}</span></a>`;
-    }).join("");
+/* ---------- today: task + focus ---------- */
+function renderToday(st) {
+  const box = $("task");
+  const t = PT.taskFor(task, today);
+  const sig = `${editingTask}|${t ? t.text + t.done : ""}|${L}`;
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    if (editingTask) {
+      box.innerHTML = `<input id="taskInput" class="task-input" maxlength="140" autocomplete="off" dir="auto" aria-label="${esc(T[L].taskPh)}" placeholder="${esc(T[L].taskPh)}">`;
+      const inp = $("taskInput");
+      inp.value = t ? t.text : "";
+      inp.focus();
+    } else if (t) {
+      box.innerHTML = `<label class="task-item${t.done ? " done" : ""}"><input type="checkbox" id="taskDone" ${t.done ? "checked" : ""}>` +
+        `<span class="task-text" dir="auto">${esc(t.text)}</span></label>` +
+        `<button class="icon-btn" id="taskEdit" title="${esc(T[L].editTask)}" aria-label="${esc(T[L].editTask)}">✎</button>` +
+        `<button class="icon-btn" id="taskDel" title="${esc(T[L].removeTask)}" aria-label="${esc(T[L].removeTask)}">×</button>`;
+    } else {
+      box.innerHTML = `<button class="add-task" id="taskAdd">${esc(T[L].addTask)}</button>`;
+    }
+  }
+  const btn = $("focusBtn");
+  const target = st && st.next ? st.next.k : null;
+  const label = focus ? T[L].endFocus : target ? `${T[L].focusBtn} ${T[L].names[target]}` : "";
+  if (btn.textContent !== label) btn.textContent = label;
+  btn.hidden = !label;
+  btn.classList.toggle("on", !!focus);
+  btn.setAttribute("aria-pressed", focus ? "true" : "false");
+}
+
+async function saveTask(text) {
+  const v = String(text || "").trim();
+  task = v ? { date: today, text: v.slice(0, 140), done: task && task.date === today && task.text === v ? !!task.done : false } : null;
+  editingTask = false;
+  if (task) await local.set({ task }); else await local.remove("task");
+  tick();
+}
+
+function bindToday() {
+  const box = $("task");
+  box.addEventListener("click", async (e) => {
+    const id = e.target.id;
+    if (id === "taskAdd" || id === "taskEdit") { editingTask = true; tick(); }
+    else if (id === "taskDel") { await saveTask(""); }
   });
+  box.addEventListener("change", async (e) => {
+    if (e.target.id !== "taskDone" || !task) return;
+    task = { ...task, done: e.target.checked };
+    await local.set({ task });
+    tick();
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.target.id !== "taskInput") return;
+    if (e.key === "Enter") { e.preventDefault(); saveTask(e.target.value); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); editingTask = false; tick(); }
+  });
+  box.addEventListener("focusout", (e) => {
+    // Clicking away keeps what was typed; an empty field just cancels.
+    if (e.target.id !== "taskInput" || !editingTask) return;
+    const v = e.target.value.trim();
+    if (v) saveTask(v); else { editingTask = false; setTimeout(tick); }
+  });
+  $("focusBtn").onclick = async () => {
+    if (focus) { focus = null; await local.remove("focus"); }
+    else {
+      focus = PT.startFocus(ev.events, Date.now());
+      if (focus) await local.set({ focus });
+    }
+    tick();
+  };
+}
+
+/* ---------- reminder: adhkar, daily verse, special days ---------- */
+function safeHttpsUrl(url) {
+  try { const u = new URL(String(url || "")); return u.protocol === "https:" ? u.href : null; }
+  catch { return null; }
+}
+function renderRefs(refs) {
+  if (!Array.isArray(refs) || !refs.length) return "";
+  return refs.map((r) => {
+    const label = esc(L === "ar" ? r.ar : r.en);
+    const href = safeHttpsUrl(r.url);
+    return href ? `<a class="rem-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+  }).join(L === "ar" ? "، " : "; ");
+}
+function renderReminder(now) {
+  const el = $("reminder");
+  const w = PT.adhkarWindow(ev.events, today, now);
+  const maghrib = ev.events.find((e) => e.key === today && e.k === "Maghrib");
+  const day = !ev.approx && cache.days[today];
+  const specials = PT.specialDays(day ? day.hijri : null, PT.partsIn(now, loc.tz).wd, !!(maghrib && now >= maghrib.at));
+  const showAdhkar = w && !remVerse;
+  const sig = `${today}|${w}|${specials.join()}|${showAdhkar}|${remOffset}|${L}`;
+  if (sig === remSig) return;
+  remSig = sig;
+
+  const C = PTContent;
+  const sp = specials.length ? C.SPECIAL[specials[0]] : null;
+  let html = "";
+  if (sp) {
+    const spRefs = renderRefs(sp.refs);
+    html += `<div class="rem-special"><b>${esc(L === "ar" ? sp.titleAr : sp.titleEn)}</b> ` +
+      `<span ${L === "ar" ? 'lang="ar"' : ""}>${esc(L === "ar" ? sp.ar : sp.en)}</span>` +
+      (spRefs ? ` <cite>${spRefs}</cite>` : "") + `</div>`;
+  }
+  let kind, text, refs, count = "", meaning, arabicText = true;
+  if (showAdhkar) {
+    const list = C.adhkarFor(w);
+    const d = list[PT.rotate(today, list.length, remOffset)];
+    kind = T[L][w];
+    arabicText = !(d.instruction && L !== "ar");
+    text = arabicText ? d.ar : d.en;
+    refs = d.refs;
+    count = d.n > 1 ? `×${d.n}` : "";
+    meaning = d.instruction ? (L === "ar" ? d.noteAr : "") : (L === "ar" ? d.noteAr : d.en);
+  } else {
+    const v = C.VERSES[PT.rotate(today, C.VERSES.length, remOffset)];
+    kind = T[L].verse;
+    text = `﴿${v.ar}﴾`;
+    refs = v.refs || [C.verseRef(v)];
+    meaning = L === "ar" ? v.noteAr : `${v.en} — ${v.noteEn}`;
+  }
+  const switchLabel = w ? (showAdhkar ? T[L].verse : T[L][w]) : "";
+  html += `<div class="rem-head"><span class="rem-kind">${esc(kind)}</span>` +
+    (count ? `<span class="rem-count" dir="ltr">${count}</span>` : "") +
+    `<span class="rem-tools">` +
+    (switchLabel ? `<button class="chip" data-a="switch">${esc(switchLabel)}</button>` : "") +
+    `<button class="chip" data-a="next" title="${esc(T[L].nextItem)}" aria-label="${esc(T[L].nextItem)}">${L === "ar" ? "‹" : "›"}</button>` +
+    `</span></div>` +
+    `<p class="rem-text"${arabicText ? ' lang="ar" dir="rtl"' : ""}>${esc(text)}</p>` +
+    `<div class="rem-src">${renderRefs(refs)}</div>` +
+    (meaning ? `<details class="rem-more"><summary>${esc(T[L].meaning)}</summary><p>${esc(meaning)}</p></details>` : "");
+  el.innerHTML = html;
+}
+function bindReminder() {
+  $("reminder").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    if (b.dataset.a === "next") remOffset++;
+    if (b.dataset.a === "switch") { remVerse = !remVerse; remOffset = 0; }
+    remSig = "";
+    renderReminder(Date.now());
+  });
+}
+
+/* ---------- shortcuts: pins + most visited ---------- */
+const favicon = (url) => hasChrome && chrome.runtime && chrome.runtime.getURL
+  ? chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`) : "";
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+
+function renderSites() {
+  const nav = $("sites");
+  nav.hidden = !S.showSites;
+  if (!S.showSites) { nav.innerHTML = ""; return; }
+  const items = PT.mergeShortcuts(pins, topSites, 8);
+  nav.innerHTML = items.map((s) => {
+    const icon = favicon(s.url);
+    const title = s.title || hostOf(s.url);
+    return `<a href="${esc(s.url)}" title="${esc(title)}" class="${s.pinned ? "pinned" : ""}">` +
+      (icon ? `<img src="${esc(icon)}" alt="">` : `<i class="ph" aria-hidden="true">${esc(title.slice(0, 1).toUpperCase())}</i>`) +
+      `<span dir="auto">${esc(title)}</span></a>`;
+  }).join("") + `<button class="site-edit" id="editSites" title="${esc(T[L].editSites)}" aria-label="${esc(T[L].editSites)}">` +
+    `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`;
+  $("editSites").onclick = () => openPanel("pinsGroup");
+}
+function loadTopSites() {
+  if (!(typeof chrome !== "undefined" && chrome.topSites)) return;
+  chrome.topSites.get((sites) => { topSites = sites || []; renderSites(); });
+}
+
+function renderPins() {
+  $("pinList").innerHTML = pins.map((p, i) =>
+    `<li data-i="${i}"><img src="${esc(favicon(p.url))}" alt="" ${favicon(p.url) ? "" : "hidden"}>` +
+    `<span class="pin-txt"><span class="pin-title" dir="auto">${esc(p.title || hostOf(p.url))}</span><span class="pin-url" dir="ltr">${esc(hostOf(p.url))}</span></span>` +
+    `<button class="icon-btn" data-a="up" ${i === 0 ? "disabled" : ""} title="${esc(T[L].up)}" aria-label="${esc(T[L].up)}">↑</button>` +
+    `<button class="icon-btn" data-a="down" ${i === pins.length - 1 ? "disabled" : ""} title="${esc(T[L].down)}" aria-label="${esc(T[L].down)}">↓</button>` +
+    `<button class="icon-btn" data-a="edit" title="${esc(T[L].edit)}" aria-label="${esc(T[L].edit)}">✎</button>` +
+    `<button class="icon-btn" data-a="del" title="${esc(T[L].del)}" aria-label="${esc(T[L].del)}">×</button></li>`).join("");
+  $("pinSubmit").textContent = editingPin >= 0 ? T[L].savePin : T[L].addPin;
+  $("pinCancel").hidden = editingPin < 0;
+  const full = editingPin < 0 && pins.length >= MAX_PINS;
+  $("pinSubmit").disabled = full;
+  $("pinMsg").textContent = full ? T[L].pinsFull : "";
+}
+async function savePins(list) {
+  pins = list;
+  await local.set({ pins });
+  renderPins(); renderSites();
+}
+function bindPins() {
+  $("pinList").onclick = async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const i = +b.closest("li").dataset.i;
+    if (b.dataset.a === "up") await savePins(PT.movePin(pins, i, -1));
+    if (b.dataset.a === "down") await savePins(PT.movePin(pins, i, 1));
+    if (b.dataset.a === "del") { editingPin = -1; await savePins(pins.filter((_, j) => j !== i)); }
+    if (b.dataset.a === "edit") {
+      editingPin = i;
+      $("pinTitle").value = pins[i].title || ""; $("pinUrl").value = pins[i].url;
+      renderPins(); $("pinUrl").focus();
+    }
+  };
+  $("pinCancel").onclick = () => { editingPin = -1; $("pinForm").reset(); $("pinMsg").textContent = ""; renderPins(); };
+  $("pinForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const url = PT.normalizeUrl($("pinUrl").value);
+    if (!url) { $("pinMsg").textContent = T[L].badUrl; $("pinUrl").focus(); return; }
+    const item = { title: $("pinTitle").value.trim().slice(0, 40), url };
+    const list = pins.slice();
+    if (editingPin >= 0) list[editingPin] = item;
+    else if (list.length < MAX_PINS) list.push(item);
+    editingPin = -1;
+    $("pinForm").reset(); $("pinMsg").textContent = "";
+    await savePins(list);
+  };
+}
+
+/* ---------- visibility ---------- */
+function applyVisibility() {
+  for (const k of ELEMENTS) { const el = document.querySelector(`[data-el="${k}"]`); if (el) el.hidden = !S.show[k]; }
+  renderSites();
 }
 
 /* ---------- settings panel ---------- */
@@ -230,37 +545,68 @@ function fillStatic() {
   $("method").value = String(S.method);
   document.querySelectorAll(".seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(S[seg.dataset.key]))));
-  const tiles = [["random", "🔀 " + T[L].random], ...Array.from({ length: BG_COUNT }, (_, i) => [String(i + 1), ""]), ["none", T[L].none]];
+  const tiles = [["time", "🕰 " + T[L].bgTime], ["random", "🔀 " + T[L].random],
+    ...Array.from({ length: BG_COUNT }, (_, i) => [String(i + 1), ""]), ["none", T[L].none]];
   $("thumbs").innerHTML = tiles.map(([v, label]) =>
-    `<button data-v="${v}" class="${String(S.bg) === v ? "on" : ""}" ${label ? "" : `style="background-image:url('img/bg/${v}.jpg')"`} title="${esc(label || T[L].bgN + " " + v)}">${esc(label)}</button>`).join("");
+    `<button data-v="${v}" class="${String(S.bg) === v ? "on" : ""}${label ? " wide" : ""}" aria-pressed="${String(S.bg) === v}" ${label ? "" : `style="background-image:url('img/bg/${v}.jpg')"`} title="${esc(label || T[L].bgN + " " + v)}" aria-label="${esc(label || T[L].bgN + " " + v)}">${esc(label)}</button>`).join("");
   $("showSites").checked = !!S.showSites;
+  document.querySelectorAll("input[data-show]").forEach((c) => { c.checked = !!S.show[c.dataset.show]; });
+  $("notify").checked = !!S.notify;
+  $("notify").disabled = !hasChrome || !(chrome.permissions && chrome.permissions.request);
+  $("notifyMsg").textContent = $("notify").disabled ? T[L].notifyNA : S.notify ? T[L].notifyOn : T[L].notifyHint;
 }
 function fillLocCard() {
   $("locName").textContent = loc.name;
   cityName(loc).then((n) => { $("locName").textContent = n; });
   $("locMeta").textContent = `${countryName(loc.cc)} · ${loc.tz}`;
 }
-function fillPanel() { fillCountry(); fillCity(); fillStatic(); fillLocCard(); }
+function fillPanel() { fillCountry(); fillCity(); fillStatic(); fillLocCard(); renderPins(); }
+
+let lastFocusEl = null;
+function openPanel(section) {
+  const panel = $("panel");
+  lastFocusEl = document.activeElement;
+  fillPanel();
+  panel.classList.add("open"); $("scrim").classList.add("open"); panel.setAttribute("aria-hidden", "false");
+  panel.inert = false;
+  if (section === "city") setTimeout(() => $("cityQuery").focus(), 50);
+  else if (section) setTimeout(() => { $(section).scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); $("pinUrl").focus({ preventScroll: true }); }, 50);
+  else setTimeout(() => $("closeSettings").focus(), 50);
+}
+function closePanel() {
+  const panel = $("panel");
+  if (!panel.classList.contains("open")) return;
+  panel.classList.remove("open"); $("scrim").classList.remove("open"); panel.setAttribute("aria-hidden", "true");
+  panel.inert = true;
+  if (lastFocusEl && lastFocusEl.focus) lastFocusEl.focus();
+}
 
 async function setLoc(newLoc) {
   S.loc = newLoc;
-  loc = newLoc || deviceLocation();
+  S.locConfirmed = true;
+  resolveLoc();
   await saveSettings();
   fillCity();
   fillLocCard();
   $("country").value = loc.cc;
-  refresh();
+  retry = { at: 0, delay: 30000 };
+  await loadTimes(true);
 }
 
 function bindPanel() {
-  const panel = $("panel");
-  const open = () => { fillPanel(); panel.classList.add("open"); $("scrim").classList.add("open"); panel.setAttribute("aria-hidden", "false"); };
-  const close = () => { panel.classList.remove("open"); $("scrim").classList.remove("open"); panel.setAttribute("aria-hidden", "true"); };
-  $("scrim").onclick = close;
-  $("openSettings").onclick = open;
-  $("placeBtn").onclick = open;
-  $("closeSettings").onclick = close;
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  $("panel").inert = true;
+  $("scrim").onclick = closePanel;
+  $("openSettings").onclick = () => openPanel();
+  $("placeBtn").onclick = () => openPanel();
+  $("closeSettings").onclick = closePanel;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
+
+  $("confirmYes").onclick = async () => {
+    S.loc = { ...loc }; S.locConfirmed = true;
+    await saveSettings();
+    renderPlace();
+  };
+  $("confirmChange").onclick = () => openPanel("city");
 
   $("country").onchange = (e) => {
     const [name, lat, lng, tz] = ZONES[e.target.value][0];
@@ -273,8 +619,11 @@ function bindPanel() {
   };
   $("useDevice").onclick = () => setLoc(null);
 
-  const after = { school: refresh, h24: refresh, lang: () => { applyLang(); fillPanel(); refresh(); } };
-  $("method").onchange = async (e) => { S.method = e.target.value; await saveSettings(); refresh(); };
+  const after = {
+    school: () => loadTimes(true), h24: render,
+    lang: () => { applyLang(); fillPanel(); render(); renderSites(); },
+  };
+  $("method").onchange = async (e) => { S.method = e.target.value; await saveSettings(); loadTimes(true); };
   document.querySelectorAll(".seg").forEach((seg) => {
     seg.onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -286,10 +635,28 @@ function bindPanel() {
   $("thumbs").onclick = async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     S.bg = b.dataset.v; await saveSettings();
-    $("thumbs").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-    applyBg();
+    $("thumbs").querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    bgCur = -1; tick();
   };
-  $("showSites").onchange = async (e) => { S.showSites = e.target.checked; await saveSettings(); applySites(); };
+  $("showSites").onchange = async (e) => { S.showSites = e.target.checked; await saveSettings(); renderSites(); };
+  document.querySelectorAll("input[data-show]").forEach((c) => {
+    c.onchange = async () => { S.show = { ...S.show, [c.dataset.show]: c.checked }; await saveSettings(); applyVisibility(); };
+  });
+
+  $("notify").onchange = async (e) => {
+    const box = e.target;
+    if (box.checked) {
+      let ok = false;
+      try { ok = await chrome.permissions.request({ permissions: ["notifications"] }); } catch {}
+      if (!ok) { box.checked = false; $("notifyMsg").textContent = T[L].notifyDenied; return; }
+      S.notify = true; await saveSettings();
+      $("notifyMsg").textContent = T[L].notifyOn;
+    } else {
+      S.notify = false; await saveSettings();
+      try { await chrome.permissions.remove({ permissions: ["notifications"] }); } catch {}
+      $("notifyMsg").textContent = T[L].notifyHint;
+    }
+  };
 
   // City search (Open-Meteo geocoding, returns coordinates + time zone).
   let timer, seq = 0;
@@ -305,28 +672,77 @@ function bindPanel() {
         if (my !== seq) return;
         const res = (j.results || []).filter((x) => x.timezone && x.country_code);
         $("cityResults").innerHTML = res.length ? res.map((x, i) =>
-          `<li data-i="${i}">${esc(x.name)} <small>${esc([x.admin1, countryName(x.country_code)].filter(Boolean).join(sep()))}</small></li>`).join("")
+          `<li data-i="${i}" tabindex="0" role="button">${esc(x.name)} <small>${esc([x.admin1, countryName(x.country_code)].filter(Boolean).join(sep()))}</small></li>`).join("")
           : `<li>${T[L].noResults}</li>`;
         $("cityResults").querySelectorAll("li[data-i]").forEach((li) => {
-          li.onclick = () => {
+          const pick = () => {
             const x = res[+li.dataset.i];
             $("cityResults").innerHTML = ""; $("cityQuery").value = "";
             setLoc({ name: x.name, cc: x.country_code, lat: +x.latitude.toFixed(4), lng: +x.longitude.toFixed(4), tz: x.timezone });
           };
+          li.onclick = pick;
+          li.onkeydown = (ev2) => { if (ev2.key === "Enter" || ev2.key === " ") { ev2.preventDefault(); pick(); } };
         });
       } catch { $("cityResults").innerHTML = `<li>${T[L].failed}</li>`; }
     }, 350);
   };
 }
 
+/* ---------- cross-tab sync ---------- */
+function onLocalChange(changes) {
+  if ("focus" in changes) { focus = changes.focus.newValue || null; tick(); }
+  if ("task" in changes) { task = changes.task.newValue || null; if (!editingTask) tick(); }
+  if ("pins" in changes) { pins = changes.pins.newValue || []; renderPins(); renderSites(); }
+  if ("times" in changes) {
+    const c = changes.times.newValue;
+    if (c && c.key === PT.cacheKey(loc, S) && JSON.stringify(c.days) !== JSON.stringify(cache.days)) { cache = c; lastError = null; render(); }
+  }
+}
+async function onSyncChange(changes) {
+  const changed = Object.keys(changes).filter((k) => JSON.stringify(changes[k].newValue) !== JSON.stringify(S[k]));
+  if (!changed.length) return;
+  for (const k of changed) S[k] = changes[k].newValue;
+  S = PT.mergeSettings(S);
+  if (changed.includes("lang")) applyLang();
+  if (changed.some((k) => ["loc", "method", "school"].includes(k))) { resolveLoc(); await loadTimes(true); }
+  else render();
+  if (changed.includes("bg")) bgCur = -1;
+  applyVisibility();
+  if ($("panel").classList.contains("open")) fillPanel();
+}
+function bindSync() {
+  if (hasChrome) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local") onLocalChange(changes);
+      if (area === "sync") onSyncChange(changes);
+    });
+  } else {
+    window.addEventListener("storage", (e) => {
+      if (!e.key || !e.key.startsWith("pt:")) return;
+      const k = e.key.slice(3);
+      onLocalChange({ [k]: { newValue: e.newValue ? JSON.parse(e.newValue) : undefined } });
+    });
+  }
+  window.addEventListener("online", () => { retry.at = 0; loadTimes(true); });
+}
+
 /* ---------- boot ---------- */
 (async function init() {
   await loadSettings();
+  if (S.notify && hasChrome && chrome.permissions && chrome.permissions.contains) {
+    try { if (!(await chrome.permissions.contains({ permissions: ["notifications"] }))) { S.notify = false; await saveSettings(); } } catch {}
+  }
+  try { localStorage.removeItem("times"); } catch {} // v1.0 cache, replaced by chrome.storage.local
   applyLang();
-  loc = S.loc || deviceLocation();
-  applyBg();
-  bindPanel();
-  applySites();
-  await refresh();
+  resolveLoc();
+  [focus, task, pins] = await Promise.all([local.get("focus"), local.get("task"), local.get("pins")]);
+  pins = Array.isArray(pins) ? pins : [];
+  cache = (await local.get("times")) || { days: {} };
+  if (cache.key !== PT.cacheKey(loc, S)) cache = { days: {} };
+  bindPanel(); bindToday(); bindReminder(); bindPins(); bindSync();
+  applyVisibility();
+  render();            // instant paint from cache
+  loadTopSites();
+  await loadTimes(true);
   setInterval(tick, 1000);
 })();

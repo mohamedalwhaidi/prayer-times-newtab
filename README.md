@@ -50,11 +50,15 @@
 |---|---|
 | 🌍 **Every country and city** | Detected automatically from your device's time zone. Pick any country, or search any city in the world. |
 | 🕌 **The right calculation method** | Uses your country's official authority automatically, or choose one of 23 methods yourself. |
-| ⏳ **Live countdown** | Shows the next prayer and how long until it starts. Past prayers fade out. |
+| ⏳ **Live adhan moments** | A countdown to the next prayer, a gentle "almost time" note 10 minutes before, "it's time" at the adhan, then the time since the adhan for 20 minutes. After Isha it counts down to tomorrow's Fajr. |
+| 📿 **Adhkar and a daily verse** | Morning and evening adhkar after Fajr and Asr, a verse of the day with a short meaning, Surat al-Kahf on Friday, and reminders for Ramadan, Arafah, Eid and other special days. Every text shows its source. All stored in the extension, nothing is downloaded. |
+| 🎯 **Focus until the next adhan** | One tap starts a focus session that ends automatically at the next adhan. It hides distractions and stays in sync across tabs. |
+| ✅ **Today's task** | One task for today, editable and completable, saved only on your device. |
+| 🔔 **Optional notifications** | Turn on a notification at each prayer time, even with no tab open. Off by default; Chrome asks for permission only when you turn it on. |
 | 🌙 **Hijri and Gregorian dates** | Both shown under the clock, in your language. |
 | ⚙️ **Your preferences** | Standard or Hanafi Asr, 12 or 24-hour clock, Arabic or English. |
-| 🖼️ **Beautiful backgrounds** | Six built-in backgrounds, random on every tab or your favourite. |
-| 🔎 **Keeps what you use** | Google search box and your most visited sites, like the default new tab. |
+| 🖼️ **Backgrounds that follow the day** | By default the photo follows your prayer schedule (dawn, day, sunset, night) with a smooth crossfade and daily variation. Or pick random, a favourite, or none. |
+| 🔎 **Keeps what you use** | Google search box, your own pinned shortcuts (add, edit, reorder) and your most visited sites. Show or hide each part of the page. |
 | 📴 **Works offline** | Shows the last saved times when there's no connection. |
 | 🔒 **Private** | No ads, no analytics, no account. Settings sync through your own Chrome profile. |
 
@@ -73,9 +77,9 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 
 ## 🧭 How it works
 
-**Location.** On first run, the extension reads your device's time zone (for example `Africa/Cairo`) and matches it to a city using the IANA time zone database. You can change it anytime from ⚙️ Settings.
+**Location.** On first run, the extension reads your device's time zone (for example `Africa/Cairo`), matches it to a city using the IANA time zone database, and asks you to confirm it ("Cairo, Egypt? Confirm · Change"). If your time zone has no match, it asks you to choose your city. GPS is never used. You can change it anytime from ⚙️ Settings.
 
-**Prayer times.** Times are calculated by the [Aladhan API](https://aladhan.com) from the city's coordinates, and cached for the day. If you leave the method on **Auto**, the local authority is used:
+**Prayer times.** Times are calculated by the [Aladhan API](https://aladhan.com) from the city's coordinates. A whole month is fetched at once and cached on your device, so the page keeps working offline. When offline for longer, the nearest saved day is shown as an approximation and retries are spaced out. If you leave the method on **Auto**, the local authority is used:
 
 | Country | Method |
 |---|---|
@@ -94,39 +98,47 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 
 ## 🔒 Privacy
 
-- No personal data is collected, sold, or shared.
-- Only the coordinates of the city **you pick** are sent to Aladhan to calculate times. Your device's GPS location is never used.
+- The developer does not receive or sell your data.
+- Your task, pinned shortcuts and focus session are stored only on this device (`chrome.storage.local`). They are never synced or sent anywhere.
+- Aladhan receives the suggested or selected city's coordinates, time zone and calculation settings. Open-Meteo handles city searches and Arabic city names. GPS is never used.
 - Read the full [Privacy Policy](https://mohamedalwhaidi.github.io/prayer-times-newtab/privacy.html).
 
 **Permissions**
 
 | Permission | Why |
 |---|---|
-| `storage` | Save your city and settings |
+| `storage` | Save your city and settings, and keep your task, shortcuts and cached times on your device |
 | `topSites` | Show your most visited sites (can be turned off) |
 | `favicon` | Show icons for those sites |
+| `alarms` | Schedule prayer-time notifications and refresh times in the background |
+| `notifications` *(optional)* | Only requested if you turn on notifications; removed when you turn them off |
 | `api.aladhan.com` | Fetch prayer times |
 | `geocoding-api.open-meteo.com` | City search |
 
 ## 🛠 Development
 
-No build tools or dependencies. It's plain HTML, CSS, and JavaScript.
+No build tools or runtime dependencies. It's plain HTML, CSS, and JavaScript.
 
 ```
 prayer-times-newtab/
 ├── manifest.json      # Extension manifest (MV3)
 ├── newtab.html        # New tab page
-├── app.js             # Logic: location, prayer times, countdown, settings
+├── app.js             # Page UI: location, countdown, task, focus, shortcuts, settings
+├── core.js            # Shared pure logic (time zones, phases, cache, backgrounds, alarms)
+├── content.js         # Sourced adhkar, daily verses and special-day reminders (offline)
+├── background.js      # Service worker: optional adhan notifications via alarms
 ├── style.css          # Styles (RTL-aware)
 ├── locations.js       # Countries → cities → coordinates → time zones
 ├── _locales/          # Store name and description (en, ar)
 ├── icons/             # Extension icons
 ├── img/bg/            # Backgrounds
 ├── store/             # Web Store listing, screenshots, promo tile
+├── tests/             # Node tests (no dependencies) and an optional browser smoke test
 └── docs/              # GitHub Pages site and privacy policy
 ```
 
 - **Run locally:** load the folder unpacked (see [Install](#-install)), then reload the extension after each change.
+- **Test:** `npm test` (Node 18+, uses the built-in test runner, no install needed). Optional browser check: `PLAYWRIGHT=/path/to/node_modules/playwright node tests/ui-smoke.cjs`.
 - **Package for the Web Store:** run `./build.sh` to create `dist/prayer-times-newtab-<version>.zip`. Bump `version` in `manifest.json` first.
 
 Issues and pull requests are welcome.
@@ -134,6 +146,7 @@ Issues and pull requests are welcome.
 ## 🙏 Credits
 
 - Prayer times: [Aladhan](https://aladhan.com)
+- Adhkar and reminders: Sahih al-Bukhari, Sahih Muslim and the Sunan, cited on each item
 - City search: [Open-Meteo](https://open-meteo.com)
 - Time zone data: [IANA tz database](https://www.iana.org/time-zones)
 - Backgrounds and icon: generated with AI

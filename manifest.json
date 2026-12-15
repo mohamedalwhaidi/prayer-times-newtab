@@ -2,11 +2,13 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "__MSG_shortName__",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "__MSG_appDesc__",
   "default_locale": "en",
   "chrome_url_overrides": { "newtab": "newtab.html" },
-  "permissions": ["storage", "topSites", "favicon"],
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "topSites", "favicon", "alarms"],
+  "optional_permissions": ["notifications"],
   "host_permissions": [
     "https://api.aladhan.com/*",
     "https://geocoding-api.open-meteo.com/*"

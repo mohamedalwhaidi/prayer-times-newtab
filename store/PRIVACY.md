@@ -1,18 +1,27 @@
 # Privacy Policy — Prayer Times New Tab
 
-_Last updated: December 1, 2026_
+_Last updated: December 15, 2026_
 
-Prayer Times New Tab does not collect, store, sell, or share any personal data.
+The developer does not receive or sell your data. The extension uses browser storage and the services listed below.
 
-**What stays on your device**
-- Your settings (country, city, calculation method, language, background) are saved with Chrome's `storage.sync`, so they follow your own Chrome profile. They are never sent to us.
-- The day's prayer times are cached in the extension's local storage so the page works offline.
+**What the browser stores**
+- Your settings (country, city, calculation method, language, background, which parts of the page are shown, and whether notifications are on) are saved with Chrome's `storage.sync`, so they follow your own Chrome profile. They are never sent to us.
+- Your task for today, your pinned shortcuts and your focus session are saved with Chrome's `storage.local`. They stay on this device only: they are not synced and never leave your browser.
+- Prayer times for the current month are cached in `storage.local` so the page and notifications work offline.
 - The "most visited sites" row is read with Chrome's `topSites` API and only shown on your screen. It never leaves your browser.
+- Adhkar, verses and reminders are built into the extension. Nothing is downloaded to show them.
+
+**Notifications (optional)**
+- Off by default. If you turn them on, Chrome asks for the `notifications` permission. The extension then uses `alarms` to show a notification at each prayer time, even when no tab is open. Turning them off removes the permission and the scheduled alarms.
 
 **What is sent to third parties**
-- To calculate prayer times, the coordinates and time zone of the city you picked (not your device's GPS location) are sent to the Aladhan API (https://aladhan.com).
-- When you type in the city search box, the text you typed is sent to the Open-Meteo Geocoding API (https://open-meteo.com).
+- To calculate prayer times, the extension sends the current city's coordinates, time zone and calculation settings to Aladhan (https://aladhan.com). Initially it uses a city suggested from the device time zone, even before you confirm it. It never uses GPS.
+- Open-Meteo (https://open-meteo.com) receives city search text and the language of the interface. In Arabic, the extension also looks up the current city by name to display its Arabic name.
+- Submitting a Google search sends the query to Google. Opening a shortcut or source link takes you to the linked website. The extension does not fetch religious texts from those websites in the background.
 
 No analytics, no tracking, no ads, and no account.
+
+**سياسة الخصوصية (ملخص)**
+لا يتلقّى المطوّر بياناتك ولا يبيعها. الإعدادات تُحفظ في حساب Chrome الخاص بك، ومهمة اليوم والاختصارات وجلسة التركيز تبقى على جهازك فقط. التنبيهات اختيارية ولا يُطلب إذنها إلا عند تفعيلها. تُرسل إحداثيات المدينة ومنطقتها الزمنية وإعدادات الحساب إلى Aladhan، بما فيها المدينة المقترحة قبل تأكيدها. يتلقّى Open-Meteo نص البحث عن المدينة ولغة الواجهة، واسم المدينة لعرضه بالعربية. عند إرسال بحث إلى Google يصله نص البحث، وعند فتح اختصار أو مصدر تنتقل إلى الموقع المرتبط. لا يُستخدم GPS ولا توجد إعلانات أو تتبع.
 
 **Contact**: open an issue at https://github.com/mohamedalwhaidi/prayer-times-newtab/issues
