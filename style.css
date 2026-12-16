@@ -55,6 +55,8 @@ main { position: relative; z-index: 3; width: 100%; max-width: 860px; margin: au
 .focus-btn.on { border-color: var(--accent); background: rgba(240,195,106,.18); }
 .task-input { width: min(380px, 70vw); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent); outline: none;
   background: rgba(10,30,32,.72); color: var(--fg); font: inherit; font-size: 14px; }
+/* dir="auto" resolves an empty field to LTR; keep hints in the page direction until the user types. */
+[dir="rtl"] input[dir="auto"]:placeholder-shown { direction: rtl; }
 .task-item { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--glass); border: 1px solid var(--line);
   border-radius: 999px; padding: 6px 14px; cursor: pointer; backdrop-filter: blur(8px); font-size: 14px; }
 .task-item input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; cursor: pointer; }

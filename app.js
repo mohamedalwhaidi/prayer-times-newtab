@@ -488,7 +488,7 @@ function renderReminder(now) {
     (count ? `<span class="rem-count" dir="ltr">${count}</span>` : "") +
     `<span class="rem-tools">` +
     (switchLabel ? `<button class="chip" data-a="switch">${esc(switchLabel)}</button>` : "") +
-    `<button class="chip" data-a="next" title="${esc(T[L].nextItem)}" aria-label="${esc(T[L].nextItem)}">${L === "ar" ? "‹" : "›"}</button>` +
+    `<button class="chip" data-a="next" title="${esc(T[L].nextItem)}" aria-label="${esc(T[L].nextItem)}">›</button>` +
     `</span></div>` +
     `<p class="rem-text"${arabicText ? ' lang="ar" dir="rtl"' : ""}>${esc(text)}</p>` +
     `<div class="rem-src">${renderRefs(refs)}</div>` +
