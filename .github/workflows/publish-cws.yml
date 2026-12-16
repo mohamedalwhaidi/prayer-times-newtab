@@ -1,0 +1,38 @@
+# Publishing a GitHub release uploads the extension to the Chrome Web Store and submits it for review.
+# Google publishes it automatically once approved. Run it by hand from the Actions tab to resubmit.
+name: Publish to Chrome Web Store
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: npm test
+      - name: Check the tag matches the manifest version
+        if: github.event_name == 'release'
+        run: |
+          V=$(node -p "require('./manifest.json').version")
+          [ "v$V" = "${{ github.event.release.tag_name }}" ] || { echo "Tag ${{ github.event.release.tag_name }} != manifest v$V"; exit 1; }
+      - name: Build
+        run: echo "ZIP=$(sh build.sh | tail -1)" >> "$GITHUB_ENV"
+      - name: Upload and submit for review
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+        run: node scripts/publish-cws.mjs "$ZIP"
