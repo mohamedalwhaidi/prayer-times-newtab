@@ -1,6 +1,6 @@
 # Prayer Times New Tab
 
-> Free Chromium new-tab extension for prayer times, an adhan countdown, the Hijri date, and sourced adhkar. Version 1.2.0. No ads, no tracking, no GPS, and no account.
+> Free Chromium new-tab extension for prayer times, an adhan countdown, the Hijri date, and sourced adhkar. Version 1.2.1. No ads, no tracking, no GPS, and no account.
 
 Prayer Times New Tab replaces the new tab page. The city is suggested from the device time zone and confirmed by the user. GPS is never used. Prayer times are calculated by the Aladhan API from the city coordinates and time zone, then saved for the current month, so the page and optional notifications work offline. On Auto, the extension uses the calculation method commonly used in that country. The user can choose another method, the Asr calculation, and a 12-hour or 24-hour clock.
 

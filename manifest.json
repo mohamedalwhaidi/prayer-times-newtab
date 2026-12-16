@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "__MSG_shortName__",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "__MSG_appDesc__",
   "homepage_url": "https://mohamedalwhaidi.github.io/prayer-times-newtab/",
   "default_locale": "en",

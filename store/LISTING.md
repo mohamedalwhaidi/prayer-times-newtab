@@ -152,9 +152,9 @@ Anda boleh memulakan sesi fokus sehingga azan seterusnya, menulis satu tugasan h
 - Collects: Location (Aladhan receives the suggested or selected city's coordinates and time zone to compute prayer times. Open-Meteo handles city searches and localized names). Not sold, not used for unrelated purposes, not used for creditworthiness.
 - The user's task and pinned shortcuts are stored locally with chrome.storage.local and never transmitted.
 
-## Unreleased (next version)
-EN: Fixed right-to-left layout in Arabic: today's task hint now reads correctly, and the next-reminder arrow points the right way.
-AR: إصلاح الاتجاه من اليمين لليسار في العربية: تلميح مهمة اليوم صار يظهر بالترتيب الصحيح، وسهم التذكير التالي صار بالاتجاه الصحيح.
+## What's new in 1.2.1
+EN: Right-to-left fixes for Arabic: AM/PM now sits on the correct side of the clock and prayer times, input hints (today's task, shortcut link) read right to left, pinned shortcut names and links align to the right, and the next-reminder arrow points the right way.
+AR: إصلاحات الاتجاه من اليمين لليسار في العربية: علامة ص/م صارت في الجهة الصحيحة للساعة ومواقيت الصلاة، وتلميحات الحقول (مهمة اليوم ورابط الاختصار) صارت تُقرأ من اليمين، وأسماء الاختصارات المثبتة وروابطها محاذاة لليمين، وسهم التذكير التالي بالاتجاه الصحيح.
 
 ## What's new in 1.2.0
 EN: Daily rotating Wikimedia Commons wallpapers plus 15 built-in offline backgrounds, multi-language Chrome Web Store listings (Turkish, Indonesian, French, Urdu, and Malay), and improved store discoverability.

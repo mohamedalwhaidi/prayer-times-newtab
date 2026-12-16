@@ -206,7 +206,7 @@ function render() {
   else {
     const todays = ev.events.filter((e) => e.key === today);
     $("times").innerHTML = todays.map((e) =>
-      `<li data-k="${e.k}"><div class="n">${T[L].names[e.k]}</div><div class="t" dir="ltr">${fmtAt(e.at)}</div><div class="tag"></div></li>`).join("");
+      `<li data-k="${e.k}"><div class="n">${T[L].names[e.k]}</div><div class="t">${fmtAt(e.at)}</div><div class="tag"></div></li>`).join("");
   }
   lastLabel = ""; remSig = "";
   tick();
