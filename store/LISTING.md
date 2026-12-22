@@ -171,8 +171,10 @@ AR: لحظات الأذان، أذكار الصباح والمساء موثقة 
 
 ## Assets
 - Icon 128×128: icons/icon-128.png
-- Screenshots 1280×800: store/screenshot-*.png
+- Screenshots 1280×800: store/screenshot-1-en.png to screenshot-5-en.png for English and the other languages, screenshot-1-ar.png to screenshot-5-ar.png for Arabic
 - Small promo tile 440×280: store/promo-440x280.png
+- Marquee promo tile 1400×560: store/marquee-1400x560.png
+- Rebuild all of them from the real extension: `node scripts/store-images.cjs`
 
 ## Store & Growth Checklist
 - **Verified Publisher:** In Google Search Console, add a URL-prefix property for `https://mohamedalwhaidi.github.io/prayer-times-newtab/` and verify it. In the Chrome Web Store developer account, connect that property so the listing can show the Verified Publisher badge. `homepage_url` in the manifest already points at this site.

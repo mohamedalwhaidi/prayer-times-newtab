@@ -35,8 +35,8 @@
 ## 📸 صور
 
 <p align="center">
-  <img src="store/screenshot-1-ar.png" width="49%" alt="واجهة مواقيت الصلاة بالعربية لمدينة القاهرة، مع العدّاد التنازلي والتاريخ الهجري">
-  <img src="store/screenshot-3-ar-search.png" width="49%" alt="البحث عن أي مدينة في العالم من داخل مواعيد الصلاة">
+  <img src="store/screenshot-1-ar.png" width="49%" alt="واجهة مواقيت الصلاة بالعربية لمدينة الرياض، مع العدّاد التنازلي والتاريخ الهجري">
+  <img src="store/screenshot-4-ar.png" width="49%" alt="البحث عن أي مدينة في العالم من داخل مواعيد الصلاة">
 </p>
 
 ## 📦 التثبيت

@@ -32,14 +32,14 @@
 <table>
   <tr>
     <td width="50%"><img src="store/screenshot-1-ar.png" alt="Arabic interface"></td>
-    <td width="50%"><img src="store/screenshot-2-en.png" alt="English interface with settings"></td>
+    <td width="50%"><img src="store/screenshot-1-en.png" alt="English interface"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Arabic interface, Cairo</sub></td>
-    <td align="center"><sub>English interface with settings, Istanbul</sub></td>
+    <td align="center"><sub>Arabic interface, Riyadh</sub></td>
+    <td align="center"><sub>English interface, London</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="store/screenshot-3-ar-search.png" alt="Search any city"></td>
+    <td colspan="2"><img src="store/screenshot-4-en.png" alt="Search any city"></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><sub>Search any city in the world</sub></td>
