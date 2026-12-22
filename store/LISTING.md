@@ -142,6 +142,7 @@ Anda boleh memulakan sesi fokus sehingga azan seterusnya, menulis satu tugasan h
 - **topSites**: show the user's most visited sites on the new tab page, as Chrome's default new tab does. Can be turned off in settings.
 - **favicon**: display icons for those most visited sites.
 - **alarms**: schedule the optional prayer-time notifications and refresh cached times in the background.
+- **search**: send the new tab search box to the user's default search provider through the Chrome Search API. The extension does not set or change the search engine.
 - **notifications (optional permission)**: requested only when the user turns on prayer-time notifications in settings; removed when turned off.
 - **Host permission api.aladhan.com**: fetch prayer times for the selected city.
 - **Host permission geocoding-api.open-meteo.com**: city search in settings.
@@ -151,6 +152,10 @@ Anda boleh memulakan sesi fokus sehingga azan seterusnya, menulis satu tugasan h
 ## Data usage disclosures
 - Collects: Location (Aladhan receives the suggested or selected city's coordinates and time zone to compute prayer times. Open-Meteo handles city searches and localized names). Not sold, not used for unrelated purposes, not used for creditworthiness.
 - The user's task and pinned shortcuts are stored locally with chrome.storage.local and never transmitted.
+
+## What's new in 1.2.2
+EN: The search box now uses your browser's default search engine instead of always opening Google.
+AR: مربع البحث صار يستخدم محرك البحث الافتراضي في متصفحك بدل فتح Google دائماً.
 
 ## What's new in 1.2.1
 EN: Right-to-left fixes for Arabic: AM/PM now sits on the correct side of the clock and prayer times, input hints (today's task, shortcut link) read right to left, pinned shortcut names and links align to the right, and the next-reminder arrow points the right way.

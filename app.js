@@ -17,7 +17,7 @@ const ELEMENTS = ["clock", "dates", "search", "next", "today", "times", "reminde
 const T = {
   ar: {
     location: "الموقع", calc: "الحساب", appearance: "المظهر", h12: "12 ساعة", h24: "24 ساعة", random: "عشوائي", none: "بدون",
-    search: "ابحث في Google", next: "الصلاة القادمة", settings: "الإعدادات", country: "الدولة", city: "المدينة",
+    search: "ابحث في الويب", next: "الصلاة القادمة", settings: "الإعدادات", country: "الدولة", city: "المدينة",
     searchCity: "ابحث عن مدينتك", searchCityPh: "ابحث عن أي مدينة في العالم…", method: "طريقة الحساب",
     asr: "حساب العصر", shafi: "الجمهور", hanafi: "حنفي", clockFmt: "نظام الساعة", lang: "اللغة",
     auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgTime: "حسب الوقت", bgOnline: "متجدد يومياً", bgNext: "↻ خلفية أخرى", bgLoading: "جارٍ تحميل الخلفيات…", bgOffline: "تعذر التحميل، تُعرض خلفية محلية", bgCredit: "Wikimedia Commons", bgN: "خلفية",
@@ -41,7 +41,7 @@ const T = {
   },
   en: {
     location: "Location", calc: "Calculation", appearance: "Appearance", h12: "12-hour", h24: "24-hour", random: "Random", none: "None",
-    search: "Search Google", next: "Next prayer", settings: "Settings", country: "Country", city: "City",
+    search: "Search the web", next: "Next prayer", settings: "Settings", country: "Country", city: "City",
     searchCity: "Search for your city", searchCityPh: "Search any city in the world…", method: "Calculation method",
     asr: "Asr calculation", shafi: "Standard", hanafi: "Hanafi", clockFmt: "Clock", lang: "Language",
     auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgTime: "Follow the day", bgOnline: "Daily online", bgNext: "↻ Next photo", bgLoading: "Loading wallpapers…", bgOffline: "Offline — showing a local wallpaper", bgCredit: "Wikimedia Commons", bgN: "Background",
@@ -526,6 +526,17 @@ function renderSites() {
     `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`;
   $("editSites").onclick = () => openPanel("pinsGroup");
 }
+// Searches go through chrome.search so they use the browser's default search engine.
+// The Chrome Web Store requires this of a new tab page (single purpose policy).
+function bindSearch() {
+  const form = document.querySelector("form.search");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = form.elements.q.value.trim();
+    if (!text || !(typeof chrome !== "undefined" && chrome.search)) return;
+    chrome.search.query({ text, disposition: "CURRENT_TAB" }).catch(() => {});
+  });
+}
 function loadTopSites() {
   if (!(typeof chrome !== "undefined" && chrome.topSites)) return;
   chrome.topSites.get((sites) => { topSites = sites || []; renderSites(); });
@@ -822,7 +833,7 @@ function bindSync() {
   onlineOff = +onlineOff || 0;
   cache = (await local.get("times")) || { days: {} };
   if (cache.key !== PT.cacheKey(loc, S)) cache = { days: {} };
-  bindPanel(); bindToday(); bindReminder(); bindPins(); bindSync();
+  bindPanel(); bindToday(); bindReminder(); bindPins(); bindSync(); bindSearch();
   applyVisibility();
   render();            // instant paint from cache
   loadTopSites();

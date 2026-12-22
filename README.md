@@ -60,7 +60,7 @@
 | 🌙 **Hijri and Gregorian dates** | Both shown under the clock, in your language. |
 | ⚙️ **Your preferences** | Standard or Hanafi Asr, 12 or 24-hour clock, Arabic or English. |
 | 🖼️ **Backgrounds that follow the day** | By default the photo follows your prayer schedule (dawn, day, sunset, night) with a smooth crossfade and daily variation. Or pick random, a favourite, or none. |
-| 🔎 **Keeps what you use** | Google search box, your own pinned shortcuts (add, edit, reorder) and your most visited sites. Show or hide each part of the page. |
+| 🔎 **Keeps what you use** | A search box that uses your browser's default search engine, your own pinned shortcuts (add, edit, reorder) and your most visited sites. Show or hide each part of the page. |
 | 📴 **Works offline** | Shows the last saved times when there's no connection. |
 | 🔒 **Private** | No ads, no analytics, no account. Settings sync through your own Chrome profile. |
 
@@ -113,6 +113,7 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 | `topSites` | Show your most visited sites (can be turned off) |
 | `favicon` | Show icons for those sites |
 | `alarms` | Schedule prayer-time notifications and refresh times in the background |
+| `search` | Send the search box to your browser's default search engine |
 | `notifications` *(optional)* | Only requested if you turn on notifications; removed when you turn them off |
 | `api.aladhan.com` | Fetch prayer times |
 | `geocoding-api.open-meteo.com` | City search |

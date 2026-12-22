@@ -10,7 +10,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "u
 const html = fs.readFileSync(path.join(root, "newtab.html"), "utf8");
 
 test("manifest: minor version bump, service worker, opt-in notifications", () => {
-  assert.equal(manifest.version, "1.2.1");
+  assert.equal(manifest.version, "1.2.2");
   assert.equal(manifest.background.service_worker, "background.js");
   assert.ok(manifest.permissions.includes("alarms"));
   assert.ok(!manifest.permissions.includes("notifications"), "notifications must stay optional");
@@ -20,6 +20,15 @@ test("manifest: minor version bump, service worker, opt-in notifications", () =>
     "https://api.aladhan.com/*",
     "https://geocoding-api.open-meteo.com/*",
   ], "source links must not add host permissions");
+});
+
+test("search box uses the browser's default search engine (Chrome Web Store single purpose)", () => {
+  const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  assert.ok(manifest.permissions.includes("search"));
+  assert.ok(!manifest.chrome_settings_overrides, "must not change the default search provider");
+  assert.doesNotMatch(html, /<form[^>]*\baction=/, "no hardcoded search engine in the form");
+  assert.doesNotMatch(html + app, /google\.[a-z.]+\/search|bing\.com|duckduckgo\.com/i);
+  assert.match(app, /chrome\.search\.query\(\{ text, disposition: "CURRENT_TAB" \}\)/);
 });
 
 test("source links in app.js open safely in a new tab and allow https only", () => {
@@ -52,7 +61,7 @@ test("build.sh packages every runtime file", () => {
     ...Array.from({ length: 15 }, (_, i) => `img/bg/${i + 1}.jpg`)];
   for (const f of needed) assert.ok(list.includes(f), `zip is missing ${f}`);
   assert.ok(!list.some((f) => f.startsWith("tests/") || f === "package.json"), "dev files stay out of the package");
-  assert.match(zip, /prayer-times-newtab-1\.2\.1\.zip$/);
+  assert.match(zip, /prayer-times-newtab-1\.2\.2\.zip$/);
 
   const localeRoot = path.join(root, "_locales");
   const locales = fs.readdirSync(localeRoot, { withFileTypes: true })

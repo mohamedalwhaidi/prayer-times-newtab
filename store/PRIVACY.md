@@ -17,12 +17,12 @@ The developer does not receive or sell your data. The extension uses browser sto
 **What is sent to third parties**
 - To calculate prayer times, the extension sends the current city's coordinates, time zone and calculation settings to Aladhan (https://aladhan.com). Initially it uses a city suggested from the device time zone, even before you confirm it. It never uses GPS.
 - Open-Meteo (https://open-meteo.com) receives city search text and the language of the interface. In Arabic, the extension also looks up the current city by name to display its Arabic name.
-- Submitting a Google search sends the query to Google. Opening a shortcut or source link takes you to the linked website. The extension does not fetch religious texts from those websites in the background.
+- Submitting a search sends the query to the default search engine set in your browser. Opening a shortcut or source link takes you to the linked website. The extension does not fetch religious texts from those websites in the background.
 - By default ("Daily online" background mode), the extension fetches public-domain and Creative Commons Featured Pictures from Wikimedia Commons (https://commons.wikimedia.org) and caches the photo list locally in `storage.local`. You can switch to built-in offline wallpapers anytime in Settings.
 
 No analytics, no tracking, no ads, and no account.
 
 **سياسة الخصوصية (ملخص)**
-لا يتلقّى المطوّر بياناتك ولا يبيعها. الإعدادات تُحفظ في حساب Chrome الخاص بك، ومهمة اليوم والاختصارات وجلسة التركيز تبقى على جهازك فقط. التنبيهات اختيارية ولا يُطلب إذنها إلا عند تفعيلها. تُرسل إحداثيات المدينة ومنطقتها الزمنية وإعدادات الحساب إلى Aladhan، بما فيها المدينة المقترحة قبل تأكيدها. يتلقّى Open-Meteo نص البحث عن المدينة ولغة الواجهة، واسم المدينة لعرضه بالعربية. افتراضياً (وضع الخلفيات المتجددة يومياً) يتم جلب صور مميزة من Wikimedia Commons وتخزين قائمتها محلياً، ويمكنك التبديل للخلفيات المحلية من الإعدادات في أي وقت. عند إرسال بحث إلى Google يصله نص البحث، وعند فتح اختصار أو مصدر تنتقل إلى الموقع المرتبط. لا يُستخدم GPS ولا توجد إعلانات أو تتبع.
+لا يتلقّى المطوّر بياناتك ولا يبيعها. الإعدادات تُحفظ في حساب Chrome الخاص بك، ومهمة اليوم والاختصارات وجلسة التركيز تبقى على جهازك فقط. التنبيهات اختيارية ولا يُطلب إذنها إلا عند تفعيلها. تُرسل إحداثيات المدينة ومنطقتها الزمنية وإعدادات الحساب إلى Aladhan، بما فيها المدينة المقترحة قبل تأكيدها. يتلقّى Open-Meteo نص البحث عن المدينة ولغة الواجهة، واسم المدينة لعرضه بالعربية. افتراضياً (وضع الخلفيات المتجددة يومياً) يتم جلب صور مميزة من Wikimedia Commons وتخزين قائمتها محلياً، ويمكنك التبديل للخلفيات المحلية من الإعدادات في أي وقت. عند إرسال بحث يصل نصه إلى محرك البحث الافتراضي في متصفحك، وعند فتح اختصار أو مصدر تنتقل إلى الموقع المرتبط. لا يُستخدم GPS ولا توجد إعلانات أو تتبع.
 
 **Contact**: open an issue at https://github.com/mohamedalwhaidi/prayer-times-newtab/issues
