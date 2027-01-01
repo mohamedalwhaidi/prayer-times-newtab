@@ -12,7 +12,7 @@
       offline: "Offline: waktu perkiraan dari data terakhir yang tersimpan", failed: "Gagal memuat jadwal sholat, periksa koneksi Anda",
       noResults: "Tidak ada hasil", am: "AM", pm: "PM", hijriSuffix: "H",
       soon: "Waktunya sudah dekat", now: "Waktunya telah tiba", adhanNow: "Adzan berkumandang", since: "Waktu sejak adzan",
-      iftar: "Menuju berbuka puasa", suhoor: "Sisa waktu sahur", focusUntil: "Sesi fokus", focusBtn: "Fokus hingga {name}", endFocus: "Akhiri fokus",
+      iftar: "Menuju berbuka puasa", suhoor: "Sisa waktu sahur", focusUntil: "Fokus hingga", focusBtn: "Fokus hingga {name}", endFocus: "Akhiri fokus",
       addTask: "＋ Tugas hari ini", taskPh: "Tulis tugas hari ini, lalu tekan Enter", removeTask: "Hapus tugas", editTask: "Ubah tugas", tomorrow: "Besok",
       confirm: "Konfirmasi", change: "Ganti", pickCity: "Pilih kota Anda",
       morning: "Dzikir pagi", evening: "Dzikir petang", verse: "Ayat hari ini", meaning: "Artinya", nextItem: "Berikutnya",

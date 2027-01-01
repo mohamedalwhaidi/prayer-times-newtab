@@ -12,7 +12,7 @@
       offline: "Hors ligne\u00a0: horaires approximatifs d'après les dernières données enregistrées", failed: "Impossible de charger les horaires, vérifiez votre connexion",
       noResults: "Aucun résultat", am: "AM", pm: "PM", hijriSuffix: "H",
       soon: "L'heure approche", now: "C'est l'heure", adhanNow: "Adhan en cours", since: "Temps écoulé depuis l'adhan",
-      iftar: "Temps avant l'iftar", suhoor: "Temps avant la fin du souhour", focusUntil: "Session de concentration", focusBtn: "Concentration jusqu'à {name}", endFocus: "Terminer la session",
+      iftar: "Temps avant l'iftar", suhoor: "Temps avant la fin du souhour", focusUntil: "Concentration jusqu'à", focusBtn: "Concentration jusqu'à {name}", endFocus: "Terminer la session",
       addTask: "＋ Tâche du jour", taskPh: "Saisissez la tâche du jour, puis Entrée", removeTask: "Supprimer la tâche", editTask: "Modifier la tâche", tomorrow: "Demain",
       confirm: "Confirmer", change: "Changer", pickCity: "Choisissez votre ville",
       morning: "Adhkar du matin", evening: "Adhkar du soir", verse: "Verset du jour", meaning: "Signification", nextItem: "Suivant",
