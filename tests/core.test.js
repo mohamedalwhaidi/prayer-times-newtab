@@ -272,3 +272,13 @@ test("reminder kinds: adhkar in a window, otherwise verse and hadith alternate b
   assert.notEqual(a[0], b[0]);
   for (const kinds of [a, b]) assert.deepEqual([...kinds].sort(), ["hadith", "verse"]);
 });
+
+test("pickLang: a supported setting wins, then the UI language, then English", () => {
+  assert.equal(PT.pickLang("tr", "ar"), "tr");
+  assert.equal(PT.pickLang("auto", "fr-CA"), "fr");
+  assert.equal(PT.pickLang("auto", "ms-MY"), "en");
+  assert.equal(PT.pickLang("auto", "ur"), "ur");
+  assert.equal(PT.pickLang("auto", "id_ID"), "id");
+  assert.equal(PT.pickLang("xx", "AR-eg"), "ar");
+  assert.equal(PT.pickLang(undefined, undefined), "en");
+});

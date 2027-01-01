@@ -22,9 +22,7 @@ function activeLoc(S) {
   return PTx.deviceLocation(typeof ZONES !== "undefined" ? ZONES : {}, tz).loc;
 }
 function lang(S) {
-  if (S.lang === "ar" || S.lang === "en") return S.lang;
-  const ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "en";
-  return ui.toLowerCase().startsWith("ar") ? "ar" : "en";
+  return PTx.pickLang(S.lang, chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage());
 }
 
 async function clearAdhanAlarms(keep) {
@@ -75,7 +73,7 @@ async function notify(alarm) {
   bindClicks();
   await chrome.notifications.create("adhan", {
     type: "basic", iconUrl: "icons/icon-128.png", priority: 2,
-    title: L === "ar" ? `حان الآن وقت صلاة ${name}` : `It's time for ${name}`,
+    title: PTx.NOTIFY[L].replace("{name}", name),
     message: loc.name,
   });
   return true;

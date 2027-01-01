@@ -76,6 +76,9 @@ test("an alarm shows one notification, only once, in the user's language", async
   chrome.storage.sync.data.lang = "en";
   assert.equal(await bg.notify({ name: "adhan:x:Asr", scheduledTime: Date.now() }), true);
   assert.equal(chrome.created[1].title, "It's time for Asr");
+  chrome.storage.sync.data.lang = "tr";
+  assert.equal(await bg.notify({ name: "adhan:x:Dhuhr", scheduledTime: Date.now() }), true);
+  assert.equal(chrome.created[2].title, "Öğle vakti girdi");
 });
 
 test("late alarms (device was asleep) are skipped", async () => {

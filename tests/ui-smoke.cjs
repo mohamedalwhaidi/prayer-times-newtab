@@ -231,6 +231,36 @@ const MIN = 60000;
   hijriOverride = null;
   await p.close();
 
+  // 11) Added interface languages: direction, localized names, reminder card, no overflow on phones.
+  for (const [lang, dir, names, focusLabel] of [
+    ["fr", "ltr", ["Fajr", "Chourouk", "Dhouhr", "Asr", "Maghrib", "Icha"], "Concentration jusqu'à Asr"],
+    ["ur", "rtl", ["فجر", "طلوع آفتاب", "ظہر", "عصر", "مغرب", "عشاء"], "عصر تک توجہ"],
+  ]) {
+    await worker.evaluate((l) => chrome.storage.sync.set({ lang: l }), lang);
+    p = await open(T0, { width: 390, height: 740 });
+    assert.equal(await p.evaluate(() => document.documentElement.dir), dir);
+    assert.deepEqual(await p.$$eval("#times .n", (els) => els.map((e) => e.textContent)), names);
+    assert.equal(await text(p, "#focusBtn"), focusLabel);
+    assert.ok((await text(p, ".rem-text")).length > 0);
+    await p.clock.setFixedTime(T0 + 2 * 60 * MIN + 10 * MIN); // evening adhkar, with the translated meaning
+    await p.waitForFunction(() => document.querySelector(".rem-more p")?.textContent.length > 0, null, { timeout: 3000 });
+    assert.ok(await p.$eval("#reminder", (card) => {
+      const box = card.getBoundingClientRect();
+      return [...card.querySelectorAll(".chip")].every((c) => { const r = c.getBoundingClientRect(); return r.left >= box.left && r.right <= box.right; });
+    }), `${lang}: chips stay inside the card`);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang}: no horizontal scroll`);
+    await p.screenshot({ path: `${out}/${lang}-390.png`, fullPage: true });
+    await p.click("#openSettings");
+    assert.equal(await p.$eval("#langSel", (e) => e.value), lang);
+    await p.screenshot({ path: `${out}/${lang}-390-settings.png` });
+    if (lang === "ur") {
+      await p.selectOption("#langSel", "tr");
+      await p.waitForFunction(() => document.documentElement.dir === "ltr" && document.querySelector("#times .n").textContent === "İmsak", null, { timeout: 3000 });
+      assert.equal((await worker.evaluate(() => chrome.storage.sync.get("lang"))).lang, "tr");
+    }
+    await p.close();
+  }
+
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpectedReqs, [], "no remote requests to source links unless clicked");
   console.log("UI smoke OK. Screenshots:", out);

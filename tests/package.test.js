@@ -40,7 +40,8 @@ test("source links in app.js open safely in a new tab and allow https only", () 
 test("page loads local scripts only, in dependency order", () => {
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(scripts, ["locations.js", "core.js",
-    "data/ar.js", "data/en.js", "data/fr.js", "data/tr.js", "data/id.js", "data/ur.js", "content.js", "app.js"]);
+    "data/ar.js", "data/en.js", "data/fr.js", "data/tr.js", "data/id.js", "data/ur.js",
+    "lang/fr.js", "lang/tr.js", "lang/id.js", "lang/ur.js", "content.js", "app.js"]);
   assert.ok(!/https?:\/\/[^"]*\.js/.test(html));
   const bg = fs.readFileSync(path.join(root, "background.js"), "utf8");
   assert.match(bg, /importScripts\("locations.js", "core.js"\)/);
@@ -60,6 +61,7 @@ test("build.sh packages every runtime file", () => {
   const needed = ["manifest.json", "newtab.html", "style.css", "app.js", "core.js", "content.js", "background.js", "locations.js",
     "_locales/en/messages.json", "_locales/ar/messages.json", "icons/icon-128.png",
     ...["ar", "en", "fr", "tr", "id", "ur"].map((l) => `data/${l}.js`),
+    ...["fr", "tr", "id", "ur"].map((l) => `lang/${l}.js`),
     ...Array.from({ length: 15 }, (_, i) => `img/bg/${i + 1}.jpg`)];
   for (const f of needed) assert.ok(list.includes(f), `zip is missing ${f}`);
   assert.ok(!list.some((f) => f.startsWith("tests/") || f === "package.json"), "dev files stay out of the package");

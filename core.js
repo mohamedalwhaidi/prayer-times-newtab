@@ -19,7 +19,29 @@
   const NAMES = {
     ar: { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" },
     en: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+    fr: { Fajr: "Fajr", Sunrise: "Chourouk", Dhuhr: "Dhouhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Icha" },
+    tr: { Fajr: "İmsak", Sunrise: "Güneş", Dhuhr: "Öğle", Asr: "İkindi", Maghrib: "Akşam", Isha: "Yatsı" },
+    id: { Fajr: "Subuh", Sunrise: "Terbit", Dhuhr: "Zuhur", Asr: "Asar", Maghrib: "Magrib", Isha: "Isya" },
+    ur: { Fajr: "فجر", Sunrise: "طلوع آفتاب", Dhuhr: "ظہر", Asr: "عصر", Maghrib: "مغرب", Isha: "عشاء" },
   };
+  // Notification titles.
+  const NOTIFY = {
+    ar: "حان الآن وقت صلاة {name}",
+    en: "It's time for {name}",
+    fr: "C'est l'heure de {name}",
+    tr: "{name} vakti girdi",
+    id: "Waktu {name} telah tiba",
+    ur: "{name} کا وقت ہو گیا ہے",
+  };
+
+  /* ---------- languages ---------- */
+  const LANGS = ["ar", "en", "fr", "tr", "id", "ur"];
+  const RTL = ["ar", "ur"];
+  function pickLang(setting, uiLanguage) {
+    if (LANGS.includes(setting)) return setting;
+    const ui = String(uiLanguage || "").toLowerCase().split(/[-_]/)[0];
+    return LANGS.includes(ui) ? ui : "en";
+  }
 
   const DEFAULTS = {
     loc: null, method: "auto", school: "0", h24: "0", lang: "auto", bg: "online", showSites: true,
@@ -401,7 +423,7 @@
   }
 
   return {
-    PRAYERS, ADHAN, NAMES, DEFAULTS, FALLBACK, BG_COUNT, BG_POOLS, BG_ADHAN, BG_FOCUS, WIKI_BG_QUERIES, WIKI_BG_TTL,
+    PRAYERS, ADHAN, NAMES, NOTIFY, LANGS, RTL, pickLang, DEFAULTS, FALLBACK, BG_COUNT, BG_POOLS, BG_ADHAN, BG_FOCUS, WIKI_BG_QUERIES, WIKI_BG_TTL,
     ALARM_PREFIX, SOON_MS, NOW_MS, ELAPSED_MS, MIN, DAY,
     mergeSettings, partsIn, dateKey, keyParts, keyOrdinal, addDays, todayKey, weekdayOf, tzOffset, zonedToEpoch,
     cleanHM, cacheKey, calendarUrl, parseCalendar, syncTimes, nearestDay, buildEvents, prayerState,

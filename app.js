@@ -1,6 +1,6 @@
 "use strict";
 /* New tab page. Pure logic lives in core.js (PT); reminders in content.js (PTContent)
-   and the generated data/<lang>.js (PTData). */
+   and the generated data/<lang>.js (PTData). Interface strings beyond ar/en: lang/<lang>.js (PTLang). */
 
 /* ---------- constants ---------- */
 const BG_COUNT = PT.BG_COUNT;
@@ -27,7 +27,7 @@ const T = {
     offline: "بدون اتصال: مواعيد تقريبية من آخر بيانات محفوظة", failed: "تعذر تحميل المواعيد، تحقق من الاتصال",
     noResults: "لا توجد نتائج", am: "ص", pm: "م", hijriSuffix: "هـ",
     soon: "اقترب وقت", now: "حان الآن وقت", adhanNow: "الأذان الآن", since: "مضى على أذان",
-    iftar: "الإفطار بعد", suhoor: "ينتهي السحور بعد", focusUntil: "تركيز حتى", focusBtn: "ركّز حتى", endFocus: "إنهاء التركيز",
+    iftar: "الإفطار بعد", suhoor: "ينتهي السحور بعد", focusUntil: "تركيز حتى", focusBtn: "ركّز حتى {name}", endFocus: "إنهاء التركيز",
     addTask: "＋ مهمة اليوم", taskPh: "اكتب مهمة اليوم ثم Enter", removeTask: "حذف المهمة", editTask: "تعديل المهمة", tomorrow: "غداً",
     confirm: "تأكيد", change: "تغيير", pickCity: "اختر مدينتك",
     morning: "أذكار الصباح", evening: "أذكار المساء", verse: "آية اليوم", meaning: "المعنى", nextItem: "التالي",
@@ -52,7 +52,7 @@ const T = {
     offline: "Offline: approximate times from the last saved data", failed: "Couldn't load prayer times, check your connection",
     noResults: "No results", am: "AM", pm: "PM", hijriSuffix: "AH",
     soon: "Almost time for", now: "It's time for", adhanNow: "Adhan now", since: "Time since the adhan of",
-    iftar: "Iftar in", suhoor: "Suhoor ends in", focusUntil: "Focus until", focusBtn: "Focus until", endFocus: "End focus",
+    iftar: "Iftar in", suhoor: "Suhoor ends in", focusUntil: "Focus until", focusBtn: "Focus until {name}", endFocus: "End focus",
     addTask: "＋ Today's task", taskPh: "Type today's task, then Enter", removeTask: "Remove task", editTask: "Edit task", tomorrow: "Tomorrow",
     confirm: "Confirm", change: "Change", pickCity: "Choose your city",
     morning: "Morning adhkar", evening: "Evening adhkar", verse: "Verse of the day", meaning: "Meaning", nextItem: "Next",
@@ -67,6 +67,8 @@ const T = {
     names: PT.NAMES.en,
   },
 };
+for (const [k, v] of Object.entries(typeof PTLang !== "undefined" ? PTLang : {})) T[k] = { ...T.en, ...v.t, names: PT.NAMES[k] };
+const LANG_LABELS = { ar: "العربية", en: "English", fr: "Français", tr: "Türkçe", id: "Indonesia", ur: "اردو" };
 
 /* ---------- helpers ---------- */
 const $ = (id) => document.getElementById(id);
@@ -128,13 +130,14 @@ function fmtTime(h, m) {
   return `${h % 12 || 12}:${pad(m)} ${h < 12 ? T[L].am : T[L].pm}`;
 }
 const fmtAt = (at) => { const p = PT.partsIn(at, loc.tz); return fmtTime(p.h, p.mi); };
-const sep = () => (L === "ar" ? "، " : ", ");
+const isRtl = () => PT.RTL.includes(L);
+const sep = () => (isRtl() ? "، " : ", ");
 
 /* ---------- i18n ---------- */
 function applyLang() {
-  L = S.lang !== "auto" ? S.lang : (navigator.language || "en").toLowerCase().startsWith("ar") ? "ar" : "en";
+  L = PT.pickLang(S.lang, navigator.language);
   document.documentElement.lang = L;
-  document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  document.documentElement.dir = isRtl() ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T[L][el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = T[L][el.dataset.i18nPh]; });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = T[L][el.dataset.i18nTitle]; el.setAttribute("aria-label", el.title); });
@@ -164,7 +167,7 @@ function renderPlace() {
   const set = (n) => {
     const label = `${n}${sep()}${countryName(loc.cc)}`;
     $("place").textContent = `📍 ${label}`;
-    $("confirmText").textContent = label + (L === "ar" ? "؟" : "?");
+    $("confirmText").textContent = label + (isRtl() ? "؟" : "?");
   };
   set(loc.name);
   cityName(loc).then((n) => { if (shown === loc) { set(n); $("locName").textContent = n; } });
@@ -194,7 +197,7 @@ function render() {
   today = PT.todayKey(loc.tz, now);
   ev = PT.buildEvents(cache.days, today, loc.tz);
   renderPlace();
-  $("greg").textContent = new Intl.DateTimeFormat(L === "ar" ? "ar-u-nu-latn" : "en", {
+  $("greg").textContent = new Intl.DateTimeFormat(isRtl() ? `${L}-u-nu-latn` : L, {
     timeZone: loc.tz, weekday: "long", day: "numeric", month: "long", year: "numeric",
   }).format(new Date(now));
 
@@ -202,7 +205,7 @@ function render() {
   $("status").textContent = !has ? (lastError ? T[L].failed : "") : ev.approx ? T[L].offline : "";
   const day = has && !ev.approx ? cache.days[today] : null;
   const h = day && day.hijri;
-  $("hijri").textContent = h ? `${h.day} ${L === "ar" ? h.ar : h.en} ${h.year} ${T[L].hijriSuffix}` : "";
+  $("hijri").textContent = h ? `${h.day} ${L === "ar" ? h.ar : L === "en" ? h.en : PTLang[L].hijri[h.month - 1]} ${h.year} ${T[L].hijriSuffix}` : "";
   $("dot").hidden = !h;
 
   if (!has) { $("times").innerHTML = ""; }
@@ -387,7 +390,7 @@ function renderToday(st) {
   }
   const btn = $("focusBtn");
   const target = st && st.next ? st.next.k : null;
-  const label = focus ? T[L].endFocus : target ? `${T[L].focusBtn} ${T[L].names[target]}` : "";
+  const label = focus ? T[L].endFocus : target ? T[L].focusBtn.replace("{name}", T[L].names[target]) : "";
   if (btn.textContent !== label) btn.textContent = label;
   btn.hidden = !label;
   btn.classList.toggle("on", !!focus);
@@ -444,10 +447,10 @@ function safeHttpsUrl(url) {
 function renderRefs(refs) {
   if (!Array.isArray(refs) || !refs.length) return "";
   return refs.map((r) => {
-    const label = esc(L === "ar" ? r.ar : r.en);
+    const label = esc(isRtl() ? r.ar : r.en);
     const href = safeHttpsUrl(r.url);
     return href ? `<a class="rem-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
-  }).join(L === "ar" ? "، " : "; ");
+  }).join(isRtl() ? "، " : "; ");
 }
 function remLink(url, label) {
   const href = safeHttpsUrl(url);
@@ -487,8 +490,9 @@ function renderReminder(now) {
   let html = "";
   if (sp) {
     const spRefs = renderRefs(sp.refs);
-    html += `<div class="rem-special"><b>${esc(L === "ar" ? sp.titleAr : sp.titleEn)}</b> ` +
-      `<span ${L === "ar" ? 'lang="ar"' : ""}>${esc(L === "ar" ? sp.ar : sp.en)}</span>` +
+    const spText = L === "ar" ? { title: sp.titleAr, text: sp.ar } : L === "en" ? { title: sp.titleEn, text: sp.en } : PTLang[L].special[specials[0]];
+    html += `<div class="rem-special"><b>${esc(spText.title)}</b> ` +
+      `<span ${L === "ar" ? 'lang="ar"' : ""}>${esc(spText.text)}</span>` +
       (spRefs ? ` <cite>${spRefs}</cite>` : "") + `</div>`;
   }
   const kindLabel = (k) => (k === "adhkar" ? T[L][w] : T[L][k]);
@@ -497,11 +501,12 @@ function renderReminder(now) {
     const list = C.adhkarFor(w);
     const d = list[PT.rotate(today, list.length, remOffset)];
     const arabicText = !(d.instruction && L !== "ar");
+    const translated = L === "en" ? d.en : L === "ar" ? "" : PTLang[L].adhkar[d.id];
     if (!arabicText) textAttrs = "";
-    text = arabicText ? d.ar : d.en;
+    text = arabicText ? d.ar : translated;
     src = renderRefs(d.refs);
     count = d.n > 1 ? `×${d.n}` : "";
-    const meaning = d.instruction ? (L === "ar" ? d.noteAr : "") : (L === "ar" ? d.noteAr : d.en);
+    const meaning = L === "ar" ? d.noteAr : d.instruction ? "" : translated;
     if (meaning) more = `<details class="rem-more"><summary>${esc(T[L].meaning)}</summary><p>${esc(meaning)}</p></details>`;
   } else if (kind === "hadith") {
     const h = hadiths[PT.rotate(today, hadiths.length, remOffset)];
@@ -645,6 +650,9 @@ function fillStatic() {
   $("method").innerHTML = `<option value="auto">${T[L].autoMethod}</option>` +
     METHODS.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
   $("method").value = String(S.method);
+  $("langSel").innerHTML = `<option value="auto">${esc(T[L].auto)}</option>` +
+    PT.LANGS.map((k) => `<option value="${k}">${LANG_LABELS[k]}</option>`).join("");
+  $("langSel").value = PT.LANGS.includes(S.lang) ? S.lang : "auto";
   document.querySelectorAll(".seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(S[seg.dataset.key]))));
   const tiles = [
@@ -727,9 +735,9 @@ function bindPanel() {
 
   const after = {
     school: () => loadTimes(true), h24: render,
-    lang: () => { applyLang(); fillPanel(); render(); renderSites(); },
   };
   $("method").onchange = async (e) => { S.method = e.target.value; await saveSettings(); loadTimes(true); };
+  $("langSel").onchange = async (e) => { S.lang = e.target.value; await saveSettings(); applyLang(); fillPanel(); render(); renderSites(); };
   document.querySelectorAll(".seg").forEach((seg) => {
     seg.onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
