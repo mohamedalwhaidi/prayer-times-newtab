@@ -1,5 +1,6 @@
 "use strict";
-/* New tab page. Pure logic lives in core.js (PT); reminders in content.js (PTContent). */
+/* New tab page. Pure logic lives in core.js (PT); reminders in content.js (PTContent)
+   and the generated data/<lang>.js (PTData). */
 
 /* ---------- constants ---------- */
 const BG_COUNT = PT.BG_COUNT;
@@ -22,7 +23,7 @@ const T = {
     asr: "حساب العصر", shafi: "الجمهور", hanafi: "حنفي", clockFmt: "نظام الساعة", lang: "اللغة",
     auto: "تلقائي", autoMethod: "تلقائي حسب الدولة", background: "الخلفية", bgTime: "حسب الوقت", bgOnline: "متجدد يومياً", bgNext: "↻ خلفية أخرى", bgLoading: "جارٍ تحميل الخلفيات…", bgOffline: "تعذر التحميل، تُعرض خلفية محلية", bgCredit: "Wikimedia Commons", bgN: "خلفية",
     showSites: "الاختصارات والمواقع الأكثر زيارة", useDevice: "↺ رجوع لموقع جهازي",
-    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo، والخلفيات المتجددة من Wikimedia Commons. المهام والاختصارات تبقى على جهازك. لا يتم جمع أي بيانات شخصية.",
+    credit: "المواعيد من Aladhan.com، والبحث عن المدن من Open-Meteo، والخلفيات المتجددة من Wikimedia Commons. المهام والاختصارات تبقى على جهازك. لا يتم جمع أي بيانات شخصية. ترجمات معاني القرآن من QuranEnc.com، والتفسير الميسر من مجمع الملك فهد لطباعة المصحف الشريف، والأحاديث من HadeethEnc.com.",
     offline: "بدون اتصال: مواعيد تقريبية من آخر بيانات محفوظة", failed: "تعذر تحميل المواعيد، تحقق من الاتصال",
     noResults: "لا توجد نتائج", am: "ص", pm: "م", hijriSuffix: "هـ",
     soon: "اقترب وقت", now: "حان الآن وقت", adhanNow: "الأذان الآن", since: "مضى على أذان",
@@ -30,8 +31,9 @@ const T = {
     addTask: "＋ مهمة اليوم", taskPh: "اكتب مهمة اليوم ثم Enter", removeTask: "حذف المهمة", editTask: "تعديل المهمة", tomorrow: "غداً",
     confirm: "تأكيد", change: "تغيير", pickCity: "اختر مدينتك",
     morning: "أذكار الصباح", evening: "أذكار المساء", verse: "آية اليوم", meaning: "المعنى", nextItem: "التالي",
+    hadith: "حديث اليوم", tafsir: "التفسير", translation: "الترجمة", source: "المصدر", ver: "الإصدار ",
     customize: "تخصيص الصفحة", el_clock: "الساعة", el_dates: "التاريخ", el_search: "مربع البحث", el_next: "الصلاة القادمة والعدّاد",
-    el_today: "مهمة اليوم ووضع التركيز", el_times: "بطاقات الصلوات", el_reminder: "الآية والأذكار",
+    el_today: "مهمة اليوم ووضع التركيز", el_times: "بطاقات الصلوات", el_reminder: "الآية والحديث والأذكار",
     pins: "الاختصارات المثبتة", pinTitle: "الاسم (اختياري)", pinUrl: "الرابط", addPin: "إضافة", savePin: "حفظ", cancel: "إلغاء",
     badUrl: "أدخل رابطاً صحيحاً مثل example.com", pinsFull: "الحد الأقصى 8 اختصارات", editSites: "تعديل الاختصارات",
     up: "تحريك لأعلى", down: "تحريك لأسفل", edit: "تعديل", del: "حذف", pinsHint: "تظهر الاختصارات المثبتة أولاً، ثم المواقع الأكثر زيارة. تُحفظ على هذا الجهاز فقط.",
@@ -46,7 +48,7 @@ const T = {
     asr: "Asr calculation", shafi: "Standard", hanafi: "Hanafi", clockFmt: "Clock", lang: "Language",
     auto: "Auto", autoMethod: "Auto (by country)", background: "Background", bgTime: "Follow the day", bgOnline: "Daily online", bgNext: "↻ Next photo", bgLoading: "Loading wallpapers…", bgOffline: "Offline — showing a local wallpaper", bgCredit: "Wikimedia Commons", bgN: "Background",
     showSites: "Shortcuts and most visited sites", useDevice: "↺ Reset to my device location",
-    credit: "Times from Aladhan.com, city search by Open-Meteo, daily photos from Wikimedia Commons. Your task and shortcuts stay on this device. No personal data is collected.",
+    credit: "Times from Aladhan.com, city search by Open-Meteo, daily photos from Wikimedia Commons. Your task and shortcuts stay on this device. No personal data is collected. Quran translations from QuranEnc.com, Al-Tafsir Al-Muyassar from the King Fahd Complex, hadiths from HadeethEnc.com.",
     offline: "Offline: approximate times from the last saved data", failed: "Couldn't load prayer times, check your connection",
     noResults: "No results", am: "AM", pm: "PM", hijriSuffix: "AH",
     soon: "Almost time for", now: "It's time for", adhanNow: "Adhan now", since: "Time since the adhan of",
@@ -54,8 +56,9 @@ const T = {
     addTask: "＋ Today's task", taskPh: "Type today's task, then Enter", removeTask: "Remove task", editTask: "Edit task", tomorrow: "Tomorrow",
     confirm: "Confirm", change: "Change", pickCity: "Choose your city",
     morning: "Morning adhkar", evening: "Evening adhkar", verse: "Verse of the day", meaning: "Meaning", nextItem: "Next",
+    hadith: "Hadith of the day", tafsir: "Tafsir", translation: "Translation", source: "Source", ver: "v",
     customize: "Customize page", el_clock: "Clock", el_dates: "Dates", el_search: "Search box", el_next: "Next prayer and countdown",
-    el_today: "Today's task and focus", el_times: "Prayer cards", el_reminder: "Verse and adhkar",
+    el_today: "Today's task and focus", el_times: "Prayer cards", el_reminder: "Verse, hadith and adhkar",
     pins: "Pinned shortcuts", pinTitle: "Name (optional)", pinUrl: "Link", addPin: "Add", savePin: "Save", cancel: "Cancel",
     badUrl: "Enter a valid link like example.com", pinsFull: "Up to 8 shortcuts", editSites: "Edit shortcuts",
     up: "Move up", down: "Move down", edit: "Edit", del: "Remove", pinsHint: "Pinned shortcuts come first, then your most visited sites. Saved on this device only.",
@@ -98,7 +101,7 @@ let lastError = null;
 let retry = { at: 0, delay: 30000 };
 let focus = null, task = null, pins = [], topSites = [];
 let editingTask = false, editingPin = -1;
-let remOffset = 0, remVerse = false, remSig = "";
+let remOffset = 0, remKind = null, remSig = "";
 let lastLabel = "";
 const randomBg = 1 + Math.floor(Math.random() * BG_COUNT);
 
@@ -433,7 +436,7 @@ function bindToday() {
   };
 }
 
-/* ---------- reminder: adhkar, daily verse, special days ---------- */
+/* ---------- reminder: adhkar, daily verse or hadith, special days ---------- */
 function safeHttpsUrl(url) {
   try { const u = new URL(String(url || "")); return u.protocol === "https:" ? u.href : null; }
   catch { return null; }
@@ -446,14 +449,36 @@ function renderRefs(refs) {
     return href ? `<a class="rem-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
   }).join(L === "ar" ? "، " : "; ");
 }
+function remLink(url, label) {
+  const href = safeHttpsUrl(url);
+  return href ? `<a class="rem-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label);
+}
+// Official translation (the tafsir for Arabic), shown exactly as stored in data/<lang>.js.
+function renderVerseMore(v) {
+  const q = typeof PTData !== "undefined" && PTData[L] && PTData[L].quran;
+  const parts = q && q.verses[PTContent.verseKey(v)];
+  if (!parts) return "";
+  const body = parts.map(({ a, t, fn }) =>
+    `<p class="rem-tr" dir="auto">${esc((parts.length > 1 ? `(${a}) ` : "") + t)}</p>` +
+    (fn ? `<p class="rem-fn" dir="auto">${esc(fn)}</p>` : "")).join("");
+  const url = `${q.url}/${v.s}`;
+  const version = esc(T[L].ver + q.version);
+  const credit = q.publisher
+    ? `${remLink(url, q.title)} · ${version} · ${esc(q.publisher)}`
+    : `${esc(q.title)} · ${version} · ${esc(T[L].source)}: ${remLink(url, "QuranEnc.com")}`;
+  return `<details class="rem-more"><summary>${esc(L === "ar" ? T[L].tafsir : T[L].translation)}</summary>` +
+    `${body}<p class="rem-credit">${credit}</p></details>`;
+}
 function renderReminder(now) {
   const el = $("reminder");
   const w = PT.adhkarWindow(ev.events, today, now);
   const maghrib = ev.events.find((e) => e.key === today && e.k === "Maghrib");
   const day = !ev.approx && cache.days[today];
   const specials = PT.specialDays(day ? day.hijri : null, PT.partsIn(now, loc.tz).wd, !!(maghrib && now >= maghrib.at));
-  const showAdhkar = w && !remVerse;
-  const sig = `${today}|${w}|${specials.join()}|${showAdhkar}|${remOffset}|${L}`;
+  const hadiths = (typeof PTData !== "undefined" && PTData[L] && PTData[L].hadith) || [];
+  const kinds = PT.reminderKinds(w, today).filter((k) => k !== "hadith" || hadiths.length);
+  const kind = kinds.includes(remKind) ? remKind : kinds[0];
+  const sig = `${today}|${w}|${specials.join()}|${kind}|${remOffset}|${L}`;
   if (sig === remSig) return;
   remSig = sig;
 
@@ -466,33 +491,39 @@ function renderReminder(now) {
       `<span ${L === "ar" ? 'lang="ar"' : ""}>${esc(L === "ar" ? sp.ar : sp.en)}</span>` +
       (spRefs ? ` <cite>${spRefs}</cite>` : "") + `</div>`;
   }
-  let kind, text, refs, count = "", meaning, arabicText = true;
-  if (showAdhkar) {
+  const kindLabel = (k) => (k === "adhkar" ? T[L][w] : T[L][k]);
+  let count = "", textAttrs = ' lang="ar" dir="rtl"', textClass = "rem-text", text, src, more = "";
+  if (kind === "adhkar") {
     const list = C.adhkarFor(w);
     const d = list[PT.rotate(today, list.length, remOffset)];
-    kind = T[L][w];
-    arabicText = !(d.instruction && L !== "ar");
+    const arabicText = !(d.instruction && L !== "ar");
+    if (!arabicText) textAttrs = "";
     text = arabicText ? d.ar : d.en;
-    refs = d.refs;
+    src = renderRefs(d.refs);
     count = d.n > 1 ? `×${d.n}` : "";
-    meaning = d.instruction ? (L === "ar" ? d.noteAr : "") : (L === "ar" ? d.noteAr : d.en);
+    const meaning = d.instruction ? (L === "ar" ? d.noteAr : "") : (L === "ar" ? d.noteAr : d.en);
+    if (meaning) more = `<details class="rem-more"><summary>${esc(T[L].meaning)}</summary><p>${esc(meaning)}</p></details>`;
+  } else if (kind === "hadith") {
+    const h = hadiths[PT.rotate(today, hadiths.length, remOffset)];
+    textAttrs = (L === "ar" ? ' lang="ar"' : "") + ' dir="auto"';
+    textClass += " rem-hadith";
+    text = h.text;
+    src = `${esc(h.attribution)} · ${esc(h.grade)} · ${esc(T[L].source)}: ` +
+      remLink(`https://hadeethenc.com/${L}/browse/hadith/${h.id}`, "HadeethEnc.com");
   } else {
     const v = C.VERSES[PT.rotate(today, C.VERSES.length, remOffset)];
-    kind = T[L].verse;
     text = `﴿${v.ar}﴾`;
-    refs = v.refs || [C.verseRef(v)];
-    meaning = L === "ar" ? v.noteAr : `${v.en} — ${v.noteEn}`;
+    src = renderRefs(v.refs || [C.verseRef(v)]);
+    more = renderVerseMore(v);
   }
-  const switchLabel = w ? (showAdhkar ? T[L].verse : T[L][w]) : "";
-  html += `<div class="rem-head"><span class="rem-kind">${esc(kind)}</span>` +
+  html += `<div class="rem-head"><span class="rem-kind">${esc(kindLabel(kind))}</span>` +
     (count ? `<span class="rem-count" dir="ltr">${count}</span>` : "") +
     `<span class="rem-tools">` +
-    (switchLabel ? `<button class="chip" data-a="switch">${esc(switchLabel)}</button>` : "") +
+    kinds.filter((k) => k !== kind).map((k) => `<button class="chip" data-a="kind" data-k="${k}">${esc(kindLabel(k))}</button>`).join("") +
     `<button class="chip" data-a="next" title="${esc(T[L].nextItem)}" aria-label="${esc(T[L].nextItem)}">›</button>` +
     `</span></div>` +
-    `<p class="rem-text"${arabicText ? ' lang="ar" dir="rtl"' : ""}>${esc(text)}</p>` +
-    `<div class="rem-src">${renderRefs(refs)}</div>` +
-    (meaning ? `<details class="rem-more"><summary>${esc(T[L].meaning)}</summary><p>${esc(meaning)}</p></details>` : "");
+    `<p class="${textClass}"${textAttrs}>${esc(text)}</p>` +
+    `<div class="rem-src">${src}</div>` + more;
   el.innerHTML = html;
 }
 function bindReminder() {
@@ -500,7 +531,7 @@ function bindReminder() {
     const b = e.target.closest("button[data-a]");
     if (!b) return;
     if (b.dataset.a === "next") remOffset++;
-    if (b.dataset.a === "switch") { remVerse = !remVerse; remOffset = 0; }
+    if (b.dataset.a === "kind") { remKind = b.dataset.k; remOffset = 0; }
     remSig = "";
     renderReminder(Date.now());
   });

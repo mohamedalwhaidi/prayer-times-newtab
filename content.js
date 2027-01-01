@@ -1,4 +1,5 @@
-/* Local, offline reminders. Arabic text is the original; English is a meaning translation.
+/* Local, offline reminders. Arabic text is the original; English (adhkar, special days) is a meaning translation.
+   Verse translations and the tafsir are not here: they come from data/<lang>.js.
    Hadith numbers follow the common numbering (Bukhari/Muslim: Fuad Abd al-Baqi; Sunan: Dar al-Salam).
    Quran verses are always complete verses (never cut). */
 (function (root, factory) {
@@ -16,6 +17,7 @@
     srcEn: joinRefs(item.refs, "en"),
   });
   const verseUrl = (v) => `https://quran.com/${v.s}/${v.a}`;
+  const verseKey = (v) => `${v.s}:${v.a}`;
   const verseRef = (v) => ({
     ar: `${v.surAr} ${v.a}`,
     en: `${v.surEn} ${v.s}:${v.a}`,
@@ -144,73 +146,39 @@
   // Complete verses only. s: surah number, a: verse number(s).
   const VERSES = [
     { s: 2, a: "152", surAr: "البقرة", surEn: "Al-Baqarah",
-      ar: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
-      en: "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
-      noteAr: "من ذكر الله ذكره الله، والشكر سبب لدوام النعمة.", noteEn: "Whoever remembers Allah is remembered by Him; gratitude keeps blessings." },
+      ar: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ" },
     { s: 2, a: "153", surAr: "البقرة", surEn: "Al-Baqarah",
-      ar: "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
-      en: "O you who believe, seek help through patience and prayer. Indeed, Allah is with the patient.",
-      noteAr: "الصبر والصلاة أعظم ما يُستعان به على أمور الدنيا والدين.", noteEn: "Patience and prayer are the greatest help in every affair." },
+      ar: "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ" },
     { s: 2, a: "186", surAr: "البقرة", surEn: "Al-Baqarah",
-      ar: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ",
-      en: "And when My servants ask you about Me, I am near. I respond to the call of the caller when he calls upon Me. So let them respond to Me and believe in Me, that they may be rightly guided.",
-      noteAr: "الله قريب يجيب الدعاء، فليكثر العبد من دعائه وطاعته.", noteEn: "Allah is near and answers prayers; respond to Him with obedience." },
+      ar: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ" },
     { s: 2, a: "201", surAr: "البقرة", surEn: "Al-Baqarah",
-      ar: "وَمِنْهُم مَّن يَقُولُ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
-      en: "And among them are those who say: Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
-      noteAr: "دعاء جامع لخيري الدنيا والآخرة، وكان أكثر دعاء النبي ﷺ.", noteEn: "A comprehensive prayer for good in both worlds; the Prophet ﷺ made it often." },
+      ar: "وَمِنْهُم مَّن يَقُولُ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ" },
     { s: 3, a: "8", surAr: "آل عمران", surEn: "Al Imran",
-      ar: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ",
-      en: "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Indeed, You are the Bestower.",
-      noteAr: "سؤال الثبات على الهداية، فالقلوب بيد الله.", noteEn: "Asking for steadfastness, since hearts are in Allah's hand." },
+      ar: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ الْوَهَّابُ" },
     { s: 3, a: "139", surAr: "آل عمران", surEn: "Al Imran",
-      ar: "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
-      en: "So do not weaken and do not grieve, for you will be superior if you are believers.",
-      noteAr: "الإيمان مصدر القوة والعزة، فلا ضعف ولا حزن مع الثقة بالله.", noteEn: "Faith is a source of strength; do not lose heart." },
+      ar: "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ" },
     { s: 13, a: "28", surAr: "الرعد", surEn: "Ar-Ra'd",
-      ar: "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-      en: "Those who believe and whose hearts find rest in the remembrance of Allah. Surely, in the remembrance of Allah hearts find rest.",
-      noteAr: "طمأنينة القلب الحقيقية في ذكر الله.", noteEn: "True peace of heart is found in remembering Allah." },
+      ar: "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" },
     { s: 14, a: "7", surAr: "إبراهيم", surEn: "Ibrahim",
-      ar: "وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِي لَشَدِيدٌ",
-      en: "And remember when your Lord proclaimed: If you are grateful, I will surely increase you; but if you deny, indeed My punishment is severe.",
-      noteAr: "الشكر سبب لزيادة النعم، وكفرها متوعَّد بالعذاب الشديد.", noteEn: "Gratitude brings increase; ingratitude carries the warning of severe punishment." },
+      ar: "وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِي لَشَدِيدٌ" },
     { s: 17, a: "24", surAr: "الإسراء", surEn: "Al-Isra",
-      ar: "وَاخْفِضْ لَهُمَا جَنَاحَ الذُّلِّ مِنَ الرَّحْمَةِ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
-      en: "And lower to them the wing of humility out of mercy, and say: My Lord, have mercy on them as they raised me when I was small.",
-      noteAr: "التواضع للوالدين والرحمة بهما والدعاء لهما.", noteEn: "Be humble and merciful to your parents and pray for them." },
+      ar: "وَاخْفِضْ لَهُمَا جَنَاحَ الذُّلِّ مِنَ الرَّحْمَةِ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا" },
     { s: 20, a: "25-28", surAr: "طه", surEn: "Taha",
-      ar: "قَالَ رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي",
-      en: "He said: My Lord, expand my chest for me, ease my task for me, and untie the knot from my tongue, so they may understand my speech.",
-      noteAr: "دعاء موسى عليه السلام بتيسير الأمر وانشراح الصدر وحسن البيان.", noteEn: "Moses' prayer for ease, confidence and clear speech." },
+      ar: "قَالَ رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي" },
     { s: 33, a: "41-42", surAr: "الأحزاب", surEn: "Al-Ahzab",
-      ar: "يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا",
-      en: "O you who believe, remember Allah with much remembrance, and glorify Him morning and evening.",
-      noteAr: "الأمر بالإكثار من ذكر الله وتسبيحه في الصباح والمساء.", noteEn: "A call to remember Allah often, especially morning and evening." },
+      ar: "يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا" },
     { s: 39, a: "53", surAr: "الزمر", surEn: "Az-Zumar",
-      ar: "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ",
-      en: "Say: O My servants who have transgressed against themselves, do not despair of the mercy of Allah. Indeed, Allah forgives all sins. He is the Forgiving, the Merciful.",
-      noteAr: "باب التوبة مفتوح، ورحمة الله أوسع من كل ذنب.", noteEn: "The door of repentance is open; Allah's mercy is greater than any sin." },
+      ar: "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ۚ إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ" },
     { s: 40, a: "60", surAr: "غافر", surEn: "Ghafir",
-      ar: "وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ ۚ إِنَّ الَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِي سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ",
-      en: "And your Lord says: Call upon Me; I will respond to you. Indeed, those who are too proud to worship Me will enter Hell, humbled.",
-      noteAr: "الدعاء عبادة، والله وعد بالإجابة.", noteEn: "Supplication is worship, and Allah promises to answer." },
+      ar: "وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ ۚ إِنَّ الَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِي سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ" },
     { s: 50, a: "16", surAr: "ق", surEn: "Qaf",
-      ar: "وَلَقَدْ خَلَقْنَا الْإِنسَانَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِ نَفْسُهُ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ",
-      en: "We created man and We know what his soul whispers to him, and We are closer to him than his jugular vein.",
-      noteAr: "علم الله محيط بكل خاطر، فليراقب العبد ربه.", noteEn: "Allah knows every thought; be mindful of Him." },
+      ar: "وَلَقَدْ خَلَقْنَا الْإِنسَانَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِ نَفْسُهُ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ" },
     { s: 94, a: "5-6", surAr: "الشرح", surEn: "Ash-Sharh",
-      ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
-      en: "For indeed, with hardship comes ease. Indeed, with hardship comes ease.",
-      noteAr: "وعد من الله بأن الفرج يأتي مع الشدة.", noteEn: "Allah's promise that relief accompanies hardship." },
+      ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا" },
     { s: 103, a: "1-3", surAr: "العصر", surEn: "Al-Asr",
-      ar: "وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ",
-      en: "By time, indeed mankind is in loss, except those who believe, do righteous deeds, and urge one another to truth and to patience.",
-      noteAr: "النجاة في الإيمان والعمل الصالح والتواصي بالحق والصبر.", noteEn: "Success lies in faith, good deeds, truth and patience." },
+      ar: "وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ" },
     { s: 112, a: "1-4", surAr: "الإخلاص", surEn: "Al-Ikhlas",
-      ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
-      en: "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, and there is none comparable to Him.",
-      noteAr: "سورة التوحيد، تعدل ثلث القرآن.", noteEn: "The surah of pure monotheism, equal to a third of the Quran." },
+      ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ" },
   ].map((v) => ({ ...v, url: verseUrl(v), refs: [verseRef(v)] }));
 
   // Shown when the Hijri date or weekday matches (see PT.specialDays).
@@ -289,5 +257,5 @@
 
   const adhkarFor = (w) => ADHKAR.filter((x) => x.when.includes(w === "morning" ? "m" : "e"));
 
-  return { ADHKAR, VERSES, SPECIAL, adhkarFor, verseUrl, verseRef };
+  return { ADHKAR, VERSES, SPECIAL, adhkarFor, verseUrl, verseKey, verseRef };
 });

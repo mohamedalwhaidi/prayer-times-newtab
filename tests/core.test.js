@@ -263,3 +263,12 @@ test("device location matching and settings defaults", () => {
   assert.equal(PT.fmtDur(9 * MIN + 5000), "09:05");
   assert.equal(PT.fmtDur(3723000), "01:02:03");
 });
+
+test("reminder kinds: adhkar in a window, otherwise verse and hadith alternate by day", () => {
+  assert.deepEqual(PT.reminderKinds("morning", "15-12-2026"), ["adhkar", "verse", "hadith"]);
+  assert.deepEqual(PT.reminderKinds("evening", "16-12-2026"), ["adhkar", "verse", "hadith"]);
+  const a = PT.reminderKinds(null, "15-12-2026");
+  const b = PT.reminderKinds(null, "16-12-2026");
+  assert.notEqual(a[0], b[0]);
+  for (const kinds of [a, b]) assert.deepEqual([...kinds].sort(), ["hadith", "verse"]);
+});

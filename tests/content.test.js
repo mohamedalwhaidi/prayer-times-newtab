@@ -55,12 +55,13 @@ test("audit fixes: disputed adhkar replaced and exact attributions preserved", (
   assert.equal(byId.hayy.refs[0].url, "https://sunnah.com/hisn:88");
 });
 
-test("verses are complete, referenced with direct Quran.com links (including ranges) and explained in both languages", () => {
+test("verses are complete, referenced with direct Quran.com links (including ranges) and have translations in the data files", () => {
   assert.equal(C.VERSES.length, 17);
   for (const v of C.VERSES) {
     assert.ok(v.s >= 1 && v.s <= 114);
     assert.match(v.a, /^\d+(-\d+)?$/);
-    assert.ok(AR.test(v.ar) && v.surAr && v.surEn && v.en && v.noteAr && v.noteEn);
+    assert.ok(AR.test(v.ar) && v.surAr && v.surEn);
+    for (const k of ["en", "noteAr", "noteEn"]) assert.equal(v[k], undefined, `${v.s}:${v.a} ${k}`);
     assert.ok(!/…|\.\.\./.test(v.ar), "verses are never truncated");
     const expectedUrl = `https://quran.com/${v.s}/${v.a}`;
     assert.equal(v.url, expectedUrl);
@@ -77,11 +78,10 @@ test("verses are complete, referenced with direct Quran.com links (including ran
   assert.ok(rangeVerse);
   assert.equal(rangeVerse.refs[0].url, "https://quran.com/20/25-28");
 
-  // Ibrahim 14:7 note reflects the warning of severe punishment in both languages.
-  const ibrahim = C.VERSES.find((v) => v.s === 14 && v.a === "7");
-  assert.ok(ibrahim);
-  assert.match(ibrahim.noteAr, /العذاب/);
-  assert.match(ibrahim.noteEn, /severe punishment/i);
+  for (const lang of ["ar", "en"]) {
+    const { verses } = require(`../data/${lang}.js`).quran;
+    for (const v of C.VERSES) assert.ok(verses[C.verseKey(v)], `${lang} ${C.verseKey(v)}`);
+  }
 });
 
 test("every special day returned by the rules has content and accurate clickable links", () => {

@@ -325,6 +325,11 @@
     return out;
   }
   const rotate = (today, len, offset) => len ? (((keyOrdinal(today) + (offset || 0)) % len) + len) % len : 0;
+  // Reminder kinds: the first is shown by default, the rest are offered as switch chips.
+  function reminderKinds(w, today) {
+    const daily = keyOrdinal(today) % 2 ? "hadith" : "verse";
+    return w ? ["adhkar", "verse", "hadith"] : [daily, daily === "verse" ? "hadith" : "verse"];
+  }
 
   /* ---------- focus session ---------- */
   function startFocus(events, now) {
@@ -401,7 +406,7 @@
     mergeSettings, partsIn, dateKey, keyParts, keyOrdinal, addDays, todayKey, weekdayOf, tzOffset, zonedToEpoch,
     cleanHM, cacheKey, calendarUrl, parseCalendar, syncTimes, nearestDay, buildEvents, prayerState,
     bgPhase, pickBg, wikiBgUrl, parseWikimediaBg, interleavePools, syncOnlineBg, pickOnlineBg,
-    adhkarWindow, specialDays, rotate, startFocus, focusActive, taskFor,
+    adhkarWindow, specialDays, rotate, reminderKinds, startFocus, focusActive, taskFor,
     normalizeUrl, siteId, mergeShortcuts, movePin, upcomingAlarms, parseAlarm, deviceLocation, fmtDur, pad,
   };
 });
