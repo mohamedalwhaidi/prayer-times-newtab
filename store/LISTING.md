@@ -2,7 +2,7 @@
 
 **Category:** Well-being
 **Default language:** English
-**Interface languages:** English and Arabic
+**Interface languages:** Arabic, English, French, Turkish, Indonesian and Urdu
 **Store locales:** en, ar, tr, id, fr, ur, ms
 
 Paste each locale into its own language in the Chrome Web Store Developer Dashboard. Do not combine locales into one description.
@@ -25,11 +25,11 @@ When you first open a new tab, it suggests your city from your device's time zon
 
 Prayer times use the calculation method commonly used in your country by default. If you prefer a different method, you can choose it in settings, along with the Asr calculation and a 12 or 24-hour clock. The Hijri and Gregorian dates sit under the clock.
 
-Ten minutes before each adhan the page lets you know it is almost time, then marks the adhan itself and shows how long ago it was called. Morning and evening adhkar appear after Fajr and Asr, with a verse of the day and a short meaning at other times, each with its source. On Fridays it reminds you of Surat al-Kahf, and it marks Ramadan and other special days.
+Ten minutes before each adhan the page lets you know it is almost time, then marks the adhan itself and shows how long ago it was called. Morning and evening adhkar appear after Fajr and Asr. At other times you see a verse of the day with its translation or a hadith of the day, each with its source. On Fridays it reminds you of Surat al-Kahf, and it marks Ramadan and other special days.
 
 You can start a focus session that ends at the next adhan, keep one task for today, pin your own shortcuts next to your most visited sites, and hide any part of the page. The background follows the time of day by default. Notifications at prayer times are optional and off until you turn them on.
 
-The interface is available in English and Arabic, and the page works offline with the saved times for the month. There are no ads, no tracking, and no account. Your task and shortcuts stay on your device. Prayer times are provided by the Aladhan API.
+The interface is available in Arabic, English, French, Turkish, Indonesian and Urdu, and the page works offline with the saved times for the month. There are no ads, no tracking, and no account. Your task and shortcuts stay on your device. Prayer times are provided by the Aladhan API.
 
 ## ar — العربية
 
@@ -43,9 +43,9 @@ The interface is available in English and Arabic, and the page works offline wit
 
 تقترح الإضافة مدينتك من توقيت جهازك وتطلب تأكيدها، ويمكنك تغييرها من الإعدادات أو البحث عن أي مدينة في العالم. لا يُستخدم GPS. تُستخدم طريقة الحساب الشائعة في بلدك تلقائياً، ويمكنك تغييرها مع حساب العصر ونظام 12 أو 24 ساعة. يظهر التاريخ الهجري والميلادي تحت الساعة.
 
-تنبهك الصفحة قبل الأذان بعشر دقائق، وتعرض لحظة الأذان والوقت المنقضي بعده. تظهر أذكار الصباح والمساء بعد الفجر والعصر، وآية اليوم مع معنى مختصر، مع ذكر المصدر لكل نص، وتذكير بسورة الكهف يوم الجمعة وبرمضان والأيام الفاضلة.
+تنبهك الصفحة قبل الأذان بعشر دقائق، وتعرض لحظة الأذان والوقت المنقضي بعده. تظهر أذكار الصباح والمساء بعد الفجر والعصر، وفي بقية الأوقات آية اليوم مع تفسيرها من التفسير الميسر أو حديث اليوم، مع ذكر المصدر لكل نص، وتذكير بسورة الكهف يوم الجمعة وبرمضان والأيام الفاضلة.
 
-يمكنك بدء جلسة تركيز حتى الأذان القادم، وكتابة مهمة اليوم، وتثبيت اختصاراتك، وإخفاء أي جزء من الصفحة. الخلفية تتغير حسب الوقت، والتنبيهات اختيارية. الواجهة بالعربية والإنجليزية، وتعمل بدون إنترنت. بدون إعلانات وبدون تتبع وبدون حساب، ومهمتك واختصاراتك تبقى على جهازك.
+يمكنك بدء جلسة تركيز حتى الأذان القادم، وكتابة مهمة اليوم، وتثبيت اختصاراتك، وإخفاء أي جزء من الصفحة. الخلفية تتغير حسب الوقت، والتنبيهات اختيارية. الواجهة بالعربية والإنجليزية والفرنسية والتركية والإندونيسية والأردية، وتعمل بدون إنترنت. بدون إعلانات وبدون تتبع وبدون حساب، ومهمتك واختصاراتك تبقى على جهازك.
 
 ## tr — Türkçe
 
@@ -61,7 +61,7 @@ Namaz Vakitleri, yeni sekmenizi sakin bir sayfayla değiştirir. Günün vakitle
 
 Vakitler varsayılan olarak ülkenizde yaygın olan hesaba göredir. Ayarlardan başka bir yöntem, ikindi hesabı ve 12 veya 24 saat biçimini seçebilirsiniz. Hicri ve miladi tarih saatin altında durur.
 
-Ezandan on dakika önce sayfa vaktin yaklaştığını belirtir, ezanı işaretler ve ardından geçen süreyi gösterir. Sabah ve akşam zikirleri fecir ve ikindiden sonra görünür. Günün ayeti kaynağıyla birlikte yer alır. Cuma günü Kehf suresi hatırlatılır.
+Ezandan on dakika önce sayfa vaktin yaklaştığını belirtir, ezanı işaretler ve ardından geçen süreyi gösterir. Sabah ve akşam zikirleri fecir ve ikindiden sonra görünür. Diğer vakitlerde günün ayeti mealiyle veya günün hadisi gösterilir; her biri kaynağıyla birlikte. Cuma günü Kehf suresi hatırlatılır.
 
 Bir sonraki ezana kadar süren bir odak oturumu başlatabilir, günün görevini yazabilir ve kısayollarınızı sabitleyebilirsiniz. Arka plan günün saatine göre değişir. Bildirimler isteğe bağlıdır ve siz açana kadar kapalıdır. Ayın vakitleri cihazınızda saklanır, bu yüzden sayfa çevrimdışı çalışır. Reklam, takip ve hesap yoktur.
 
@@ -79,7 +79,7 @@ Saat pertama dibuka, kota disarankan dari zona waktu perangkat, lalu Anda mengon
 
 Secara bawaan, waktu mengikuti metode perhitungan yang umum dipakai di negara Anda. Di pengaturan Anda bisa memilih metode lain, perhitungan Asar, dan jam 12 atau 24. Tanggal Hijriah dan Masehi tampil di bawah jam.
 
-Sepuluh menit sebelum adzan, halaman menandai bahwa waktunya sudah dekat, lalu menandai adzan dan waktu yang telah berlalu. Dzikir pagi dan petang muncul setelah Subuh dan Asar, bersama ayat harian yang mencantumkan sumbernya. Hari Jumat ada pengingat Surah Al-Kahf.
+Sepuluh menit sebelum adzan, halaman menandai bahwa waktunya sudah dekat, lalu menandai adzan dan waktu yang telah berlalu. Dzikir pagi dan petang muncul setelah Subuh dan Asar. Di waktu lain tampil ayat hari ini beserta terjemahannya atau hadis hari ini, masing-masing dengan sumbernya. Hari Jumat ada pengingat Surah Al-Kahf.
 
 Anda bisa memulai sesi fokus sampai adzan berikutnya, menulis satu tugas hari ini, dan menyematkan pintasan. Latar mengikuti waktu hari. Notifikasi bersifat opsional dan mati sampai Anda menyalakannya. Waktu sebulan tersimpan di perangkat, jadi halaman tetap berjalan offline. Tanpa iklan, tanpa pelacakan, dan tanpa akun.
 
@@ -97,7 +97,7 @@ Horaires de prière remplace le nouvel onglet par une page calme : les horaires 
 
 Par défaut, le calcul suit la méthode courante dans votre pays. Dans les réglages, vous pouvez en choisir une autre, le calcul de l'Asr, et l'horloge sur 12 ou 24 heures. Les dates hégirienne et grégorienne sont sous l'horloge.
 
-Dix minutes avant l'adhan, la page signale que l'heure approche, puis marque l'adhan et le temps écoulé. Les adhkar du matin et du soir s'affichent après Fajr et Asr, avec un verset du jour et sa source. Le vendredi, un rappel de la sourate Al-Kahf apparaît.
+Dix minutes avant l'adhan, la page signale que l'heure approche, puis marque l'adhan et le temps écoulé. Les adhkar du matin et du soir s'affichent après Fajr et Asr. Aux autres moments, la page affiche le verset du jour avec sa traduction ou le hadith du jour, chacun avec sa source. Le vendredi, un rappel de la sourate Al-Kahf apparaît.
 
 Vous pouvez lancer une session de concentration jusqu'au prochain adhan, noter la tâche du jour et épingler vos raccourcis. Le fond suit le moment de la journée. Les notifications sont facultatives et restent désactivées tant que vous ne les activez pas. Le mois est enregistré sur l'appareil, donc la page fonctionne hors ligne. Pas de publicité, pas de suivi, pas de compte.
 
@@ -115,7 +115,7 @@ Vous pouvez lancer une session de concentration jusqu'au prochain adhan, noter l
 
 اوقات خود بخود آپ کے ملک میں رائج حساب سے آتے ہیں۔ ترتیبات میں طریقہ، عصر کا حساب، اور 12 یا 24 گھنٹے کا وقت بدل سکتے ہیں۔ ہجری اور عیسوی تاریخ گھڑی کے نیچے ہوتی ہے۔
 
-اذان سے دس منٹ پہلے صفحہ بتاتا ہے کہ وقت قریب ہے، پھر اذان کی گھڑی اور اس کے بعد گزرا ہوا وقت دکھاتا ہے۔ فجر اور عصر کے بعد صبح و شام کے اذکار آتے ہیں، اور باقی اوقات میں دن کی آیت اپنے ماخذ کے ساتھ۔ جمعے کو سورۃ الکہف کی یاد دہانی ہوتی ہے۔
+اذان سے دس منٹ پہلے صفحہ بتاتا ہے کہ وقت قریب ہے، پھر اذان کی گھڑی اور اس کے بعد گزرا ہوا وقت دکھاتا ہے۔ فجر اور عصر کے بعد صبح و شام کے اذکار آتے ہیں، اور باقی اوقات میں آج کی آیت ترجمے کے ساتھ یا آج کی حدیث، ہر ایک اپنے ماخذ کے ساتھ۔ جمعے کو سورۃ الکہف کی یاد دہانی ہوتی ہے۔
 
 آپ اگلی اذان تک توجہ کا وقفہ شروع کر سکتے ہیں، آج کا ایک کام لکھ سکتے ہیں، اور شارٹ کٹ لگا سکتے ہیں۔ پس منظر دن کے حصے کے ساتھ بدلتا ہے۔ اطلاعات اختیاری ہیں اور بند رہتی ہیں جب تک آپ انہیں کھولیں۔ مہینے کے اوقات آلے پر محفوظ رہتے ہیں، اس لیے صفحہ آف لائن چلتا ہے۔ نہ اشتہار، نہ ٹریکنگ، نہ اکاؤنٹ۔
 
@@ -133,7 +133,7 @@ Pada bukaan pertama, bandar dicadangkan daripada zon waktu peranti, kemudian and
 
 Secara lalai, kiraan mengikut kaedah yang biasa digunakan di negara anda. Dalam tetapan anda boleh pilih kaedah lain, kiraan Asar, dan jam 12 atau 24. Tarikh Hijrah dan Masihi terletak di bawah jam.
 
-Sepuluh minit sebelum azan, halaman menandakan waktu sudah hampir, kemudian menandakan azan dan masa yang telah berlalu. Zikir pagi dan petang muncul selepas Subuh dan Asar, bersama ayat harian yang menyatakan sumbernya. Pada hari Jumaat ada peringatan Surah al-Kahf.
+Sepuluh minit sebelum azan, halaman menandakan waktu sudah hampir, kemudian menandakan azan dan masa yang telah berlalu. Zikir pagi dan petang muncul selepas Subuh dan Asar. Pada waktu lain dipaparkan ayat harian dengan terjemahan bahasa Inggeris atau hadis harian dalam bahasa Inggeris, masing-masing dengan sumbernya. Pada hari Jumaat ada peringatan Surah al-Kahf.
 
 Anda boleh memulakan sesi fokus sehingga azan seterusnya, menulis satu tugasan hari ini, dan menyemat pintasan. Latar mengikuti waktu hari. Pemberitahuan adalah pilihan dan kekal mati sehingga anda menghidupkannya. Waktu sebulan disimpan pada peranti, jadi halaman berfungsi luar talian. Tiada iklan, tiada penjejakan, dan tiada akaun.
 
@@ -152,6 +152,10 @@ Anda boleh memulakan sesi fokus sehingga azan seterusnya, menulis satu tugasan h
 ## Data usage disclosures
 - Collects: Location (Aladhan receives the suggested or selected city's coordinates and time zone to compute prayer times. Open-Meteo handles city searches and localized names). Not sold, not used for unrelated purposes, not used for creditworthiness.
 - The user's task and pinned shortcuts are stored locally with chrome.storage.local and never transmitted.
+
+## What's new in 1.3.0
+EN: Hadith of the day with its grade and source, verse translations from QuranEnc.com and Al-Tafsir Al-Muyassar in Arabic, and four new interface languages: French, Turkish, Indonesian and Urdu.
+AR: حديث اليوم مع درجته ومصدره، وترجمات معاني الآيات من QuranEnc.com والتفسير الميسر بالعربية، وأربع لغات جديدة للواجهة: الفرنسية والتركية والإندونيسية والأردية.
 
 ## What's new in 1.2.2
 EN: The search box now uses your browser's default search engine instead of always opening Google.

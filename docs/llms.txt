@@ -1,14 +1,18 @@
 # Prayer Times New Tab
 
-> Free Chromium new-tab extension for prayer times, an adhan countdown, the Hijri date, and sourced adhkar. Version 1.2.2. No ads, no tracking, no GPS, and no account.
+> Free Chromium new-tab extension for prayer times, an adhan countdown, the Hijri date, and sourced adhkar. Version 1.3.0. No ads, no tracking, no GPS, and no account.
 
 Prayer Times New Tab replaces the new tab page. The city is suggested from the device time zone and confirmed by the user. GPS is never used. Prayer times are calculated by the Aladhan API from the city coordinates and time zone, then saved for the current month, so the page and optional notifications work offline. On Auto, the extension uses the calculation method commonly used in that country. The user can choose another method, the Asr calculation, and a 12-hour or 24-hour clock.
 
-Morning and evening adhkar, a daily verse, and Friday and special-day reminders are packaged in the extension with their sources. Nothing is downloaded to show them. A focus session can run until the next adhan. One task for today and pinned shortcuts stay on the device. Notifications are optional and stay off until the user turns them on. The browser asks for the notifications permission only at that moment.
+Morning and evening adhkar, a verse of the day with an official translation (Al-Tafsir Al-Muyassar in Arabic), a hadith of the day with its grade and attribution, and Friday and special-day reminders are packaged in the extension with their sources. Nothing is downloaded to show them. A focus session can run until the next adhan. One task for today and pinned shortcuts stay on the device. Notifications are optional and stay off until the user turns them on. The browser asks for the notifications permission only at that moment.
 
-The interface is English and Arabic. It runs in Google Chrome, Microsoft Edge, Brave, Arc, Opera, Vivaldi, and other Chromium browsers. Chrome Web Store listing locales also include Turkish, Indonesian, French, Urdu, and Malay.
+The interface is available in Arabic, English, French, Turkish, Indonesian, and Urdu. It runs in Google Chrome, Microsoft Edge, Brave, Arc, Opera, Vivaldi, and other Chromium browsers. The Chrome Web Store listing also has a Malay locale; the interface shows English there.
 
 Aladhan receives the suggested or selected city's coordinates, time zone, and calculation settings. Open-Meteo receives city-search text and the interface language. Daily online wallpapers are fetched from Wikimedia Commons Featured Pictures (users can switch to 15 built-in offline wallpapers anytime). The developer does not receive or sell user data. There are no ads and no analytics.
+
+## Content sources
+
+Quran translations come from QuranEnc.com, with the translation name and version shown beside each verse. Al-Tafsir Al-Muyassar is from the King Fahd Complex for the Printing of the Holy Quran. Hadiths come from HadeethEnc.com, shown with grade and attribution. The texts are shown exactly as published, used with the written permission of the IslamHouse.com team (Islamic Content Service Association in Languages). Report any error in a text to the source. Adhkar and their meaning translations are the project's own, with hadith references.
 
 ## Links
 

@@ -22,7 +22,7 @@ const LANGS = {
     copy: [
       ["Prayer times in every new tab", "Next prayer, live countdown and the Hijri date"],
       ["Focus until the next adhan", "Write one task for today, then start the timer."],
-      ["Adhkar with their sources", "Morning and evening adhkar, plus a verse of the day."],
+      ["Adhkar, verse and hadith of the day", "Each with its source. Verse translations from QuranEnc.com."],
       ["Any city in the world", "Choose your city, calculation method and Asr timing. No GPS."],
       ["Backgrounds that follow the day", "From dawn to night, with photos that work offline"],
     ],
@@ -33,7 +33,7 @@ const LANGS = {
     copy: [
       ["مواقيت الصلاة في كل تبويب جديد", "الصلاة القادمة والعدّ التنازلي والتاريخ الهجري"],
       ["ركّز حتى الأذان القادم", "اكتب مهمة اليوم، ثم ابدأ جلسة التركيز."],
-      ["أذكار موثّقة المصدر", "أذكار الصباح والمساء، وآية اليوم."],
+      ["أذكار وآية وحديث اليوم", "كل نص بمصدره، وتفسير الآيات من التفسير الميسر."],
       ["أي مدينة في العالم", "اختر مدينتك وطريقة الحساب ووقت العصر. بدون GPS."],
       ["خلفيات تتبع وقت اليوم", "من الفجر إلى الليل، بصور تعمل بدون إنترنت"],
     ],

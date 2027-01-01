@@ -9,7 +9,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-0b3b3f?logo=googlechrome&logoColor=f0c36a" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/languages-English%20%7C%20العربية-0b3b3f" alt="English | Arabic">
+  <img src="https://img.shields.io/badge/languages-العربية%20%7C%20English%20%7C%20Français%20%7C%20Türkçe%20%7C%20Indonesia%20%7C%20اردو-0b3b3f" alt="العربية | English | Français | Türkçe | Indonesia | اردو">
   <img src="https://img.shields.io/badge/tracking-none-0b3b3f" alt="No tracking">
   <img src="https://img.shields.io/badge/dependencies-zero-0b3b3f" alt="Zero dependencies">
 </p>
@@ -53,12 +53,12 @@
 | 🌍 **Every country and city** | Detected automatically from your device's time zone. Pick any country, or search any city in the world. |
 | 🕌 **The right calculation method** | Uses your country's official authority automatically, or choose one of 23 methods yourself. |
 | ⏳ **Live adhan moments** | A countdown to the next prayer, a gentle "almost time" note 10 minutes before, "it's time" at the adhan, then the time since the adhan for 20 minutes. After Isha it counts down to tomorrow's Fajr. |
-| 📿 **Adhkar and a daily verse** | Morning and evening adhkar after Fajr and Asr, a verse of the day with a short meaning, Surat al-Kahf on Friday, and reminders for Ramadan, Arafah, Eid and other special days. Every text shows its source. All stored in the extension, nothing is downloaded. |
+| 📿 **Adhkar, verse and hadith of the day** | Morning and evening adhkar after Fajr and Asr, a verse of the day with an official translation (Al-Tafsir Al-Muyassar in Arabic), a hadith of the day with its grade and attribution, Surat al-Kahf on Friday, and reminders for Ramadan, Arafah, Eid and other special days. Every text shows its source. All stored in the extension, nothing is downloaded. |
 | 🎯 **Focus until the next adhan** | One tap starts a focus session that ends automatically at the next adhan. It hides distractions and stays in sync across tabs. |
 | ✅ **Today's task** | One task for today, editable and completable, saved only on your device. |
 | 🔔 **Optional notifications** | Turn on a notification at each prayer time, even with no tab open. Off by default; Chrome asks for permission only when you turn it on. |
 | 🌙 **Hijri and Gregorian dates** | Both shown under the clock, in your language. |
-| ⚙️ **Your preferences** | Standard or Hanafi Asr, 12 or 24-hour clock, Arabic or English. |
+| ⚙️ **Your preferences** | Standard or Hanafi Asr, 12 or 24-hour clock, and six languages: العربية, English, Français, Türkçe, Indonesia, اردو. |
 | 🖼️ **Backgrounds that follow the day** | By default the photo follows your prayer schedule (dawn, day, sunset, night) with a smooth crossfade and daily variation. Or pick random, a favourite, or none. |
 | 🔎 **Keeps what you use** | A search box that uses your browser's default search engine, your own pinned shortcuts (add, edit, reorder) and your most visited sites. Show or hide each part of the page. |
 | 📴 **Works offline** | Shows the last saved times when there's no connection. |
@@ -102,7 +102,7 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 
 - The developer does not receive or sell your data.
 - Your task, pinned shortcuts and focus session are stored only on this device (`chrome.storage.local`). They are never synced or sent anywhere.
-- Aladhan receives the suggested or selected city's coordinates, time zone and calculation settings. Open-Meteo handles city searches and Arabic city names. GPS is never used.
+- Aladhan receives the suggested or selected city's coordinates, time zone and calculation settings. Open-Meteo handles city searches and localized city names. GPS is never used.
 - Read the full [Privacy Policy](https://mohamedalwhaidi.github.io/prayer-times-newtab/privacy.html).
 
 **Permissions**
@@ -124,7 +124,7 @@ Works in Chrome, Edge, Brave, Arc, and other Chromium-based browsers.
 No. The city is suggested from your device time zone, and you confirm it. GPS, ads, analytics, and accounts are not used. Aladhan receives the city's coordinates, time zone, and calculation settings. Your task, shortcuts, and focus session stay on the device.
 
 **Does it work offline?**
-Yes. The current month of prayer times is saved on your device. Adhkar and verses are stored in the extension.
+Yes. The current month of prayer times is saved on your device. Adhkar, verses and hadiths are stored in the extension.
 
 **How are the times calculated?**
 By the Aladhan API from the city coordinates. Auto uses the calculation method commonly used in your country. You can choose another method, the Asr calculation, and a 12 or 24-hour clock.
@@ -137,6 +137,16 @@ Chrome, Edge, Brave, Arc, Opera, Vivaldi, and other Chromium browsers.
 
 **Are notifications on by default?**
 No. They stay off until you turn them on. Chrome asks for permission only then.
+
+## 📚 Content sources
+
+- **Quran translations:** [QuranEnc.com](https://quranenc.com), with the translation name and version shown beside each verse.
+- **Al-Tafsir Al-Muyassar:** King Fahd Complex for the Printing of the Holy Quran.
+- **Hadiths:** [HadeethEnc.com](https://hadeethenc.com), shown with grade and attribution.
+
+The texts are shown exactly as published, used with the written permission of the IslamHouse.com team (Islamic Content Service Association in Languages). Report any error in a text to the source.
+
+Adhkar and their meaning translations are the project's own, with hadith references.
 
 ## 🛠 Development
 
@@ -163,6 +173,7 @@ prayer-times-newtab/
 - **Run locally:** load the folder unpacked (see [Install](#-install)), then reload the extension after each change.
 - **Test:** `npm test` (Node 18+, uses the built-in test runner, no install needed). Optional browser check: `PLAYWRIGHT=/path/to/node_modules/playwright node tests/ui-smoke.cjs`.
 - **Package for the Web Store:** run `./build.sh` to create `dist/prayer-times-newtab-<version>.zip`. Bump `version` in `manifest.json` first.
+- **Update texts:** Before each release run `node scripts/fetch-content.mjs` to take the latest published versions (`--check` only reports differences).
 
 Issues and pull requests are welcome.
 
