@@ -320,12 +320,6 @@
    "grade": "Authentique"
   },
   {
-   "id": 6040,
-   "text": "Abû Hurayrah (qu’Allah l’agrée) relate que le Messager d’Allah (sur lui la paix et le salut) a dit : « Réfugiez-vous auprès d’Allah contre une épreuve épuisante, un malheur affligeant, contre le mauvais destin et contre la réjouissance de vos ennemis. » Et dans une version, Sufyân a dit : « Je ne suis pas sûr, mais je crains d’en avoir ajoutée une. »",
-   "attribution": "Rapporté par Al-Bukhârî et Muslim",
-   "grade": "Authentique"
-  },
-  {
    "id": 8900,
    "text": "Abû Dharr (qu’Allah l’agrée) relate : « Il fut dit au Messager d’Allah (sur lui la paix et le salut) : \" Que penses-tu de l’homme qui accomplit une œuvre de bien pour laquelle les gens le louent ? - Il dit : C’est la bonne annonce anticipée à l’égard du croyant ! \" »",
    "attribution": "Rapporté par Muslim",

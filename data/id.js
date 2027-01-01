@@ -320,12 +320,6 @@
    "grade": "Sahih"
   },
   {
-   "id": 6040,
-   "text": "Dari Abu Hurairah -raḍiyallāhu 'anhu- secara marfū', \"Mintalah perlindungan kepada Allah dari beratnya cobaan, kesengsaraan yang menghimpit, takdir yang jelek dan kegembiraan musuh atas kekalahan.\"\nDalam riwayat lain, Sufyan berkata, \"Aku ragu, seolah aku telah menambah salah satunya.\"",
-   "attribution": "Muttafaq 'alaih",
-   "grade": "Hadis sahih"
-  },
-  {
    "id": 8900,
    "text": "Dan dari Abu Żarr -raḍiyallāhu 'anhu-, ia berkata, Ditanyakan kepada Rasulullah -ṣallallāhu 'alaihi wa sallam-, \"Bagaimana pandangan Anda tentang seorang yang mengerjakan kebaikan lalu manusia memujinya karena itu?\" Beliau menjawab, \"Itu adalah kabar gembira yang disegerakan untuk seorang Mukmin.\"",
    "attribution": "Diriwayatkan oleh Muslim",

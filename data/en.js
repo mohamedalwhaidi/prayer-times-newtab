@@ -320,12 +320,6 @@
    "grade": "Authentic"
   },
   {
-   "id": 6040,
-   "text": "Abu Hurayrah (may Allah be pleased with him) reported that the Prophet (may Allah's peace and blessings be upon him) said: \"Seek refuge with Allah from arduous afflictions, degrading misery, preordained evils, and from the gloating of enemies.\" In another narration, Sufyān said: \"I suspect that I added one of them.\"",
-   "attribution": "Narrated by Bukhari & Muslim",
-   "grade": "Authentic hadith"
-  },
-  {
    "id": 8900,
    "text": "Abu Dharr (may Allah be pleased with him) reported: 'It was said to the Messenger of Allah (may Allah’s peace and blessings be upon him): \"What do you think of a man who does a good deed and people praise him for it?\" He said: \"That is instant good news for the believer.\"",
    "attribution": "Narrated by Muslim",

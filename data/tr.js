@@ -320,12 +320,6 @@
    "grade": "Sahih Hadis"
   },
   {
-   "id": 6040,
-   "text": "Ebu Hureyre -radıuallahu anh'dan merfu olarak rivayet olundu ki: «Dayanılamayacak dertten, insanı helake götürecek tâlihsizlikten, başa gelecek fenalıktan ve düşmanı sevindirecek felaketten Allah’a sığınınız.» Başka bir rivayette Süfyân (b. Uyeyne) ben bunlardan birini ziyade ettiğimi sanıyorum demiştir.",
-   "attribution": "Muttefekun Aleyh",
-   "grade": "Sahih Hadis"
-  },
-  {
    "id": 8900,
    "text": "Ebû Zer -radıyallahu anh- anlatıyor: Rasûlullah -sallallahu aleyhi ve sellem-´e: Bir kimse, bir hayır yapar da halk bu sebeple onu överse, buna ne buyurursunuz? dediler. O da: «Bu, mümin için peşin bir müjdedir.» buyurdu.",
    "attribution": "Müslim rivayet etmiştir",
